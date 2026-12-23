@@ -1,6 +1,6 @@
 // 05. Цвета: три пары на сцене → платформа метро → облёт с фразами → гравировка → итог.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP, inTurn, pause } from './headphones.js?v=7';
+import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP, inTurn, pause } from './headphones.js?v=8';
 
 const section = document.querySelector('[data-colors]');
 const stage = section.querySelector('.colors__stage');
@@ -394,7 +394,7 @@ let last = performance.now(), covered = null;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.1, (now - last) / 1000); last = now;
-  if (scrollY < top - H - 50 || scrollY > top + section.offsetHeight) { p = pT; return; }
+  if (scrollY < top - H - 50 || scrollY > top + section.offsetHeight - H) { p = pT; return; }   // не виден: ещё ниже окна или уже закрыт характеристиками
   time += reduce ? 0 : dt;
   p += (pT - p) * (reduce ? 1 : 1 - Math.exp(-dt * 8)); spin += (spinT - spin) * (1 - Math.exp(-dt * 7));
   mouse.cx += (mouse.x - mouse.cx) * (1 - Math.exp(-dt * 3)); mouse.cy += (mouse.y - mouse.cy) * (1 - Math.exp(-dt * 3));

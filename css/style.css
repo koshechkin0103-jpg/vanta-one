@@ -161,7 +161,7 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .part.is-on::before { transform: none; }
 
 /* ---------- 05. Цвета ---------- */
-.colors { position: relative; z-index: 5; margin-top: -100vh; height: 760vh; }
+.colors { position: relative; z-index: 5; margin-top: -100vh; height: 860vh; }   /* последние 100vh стоит под наплывом характеристик */
 .colors__stage { position: sticky; top: 0; height: 100vh; min-height: 56rem; overflow: hidden; background: var(--bg); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .colors { --ease-dark: #0a0a0b, rgb(10 10 11 / .987) 8%, rgb(10 10 11 / .93) 19%, rgb(10 10 11 / .8) 33%, rgb(10 10 11 / .58) 49%, rgb(10 10 11 / .34) 65%, rgb(10 10 11 / .14) 81%, rgb(10 10 11 / .035) 92%, rgb(10 10 11 / 0); }
 .colors::before { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(100% - 3px); height: 62vh; background: linear-gradient(to top, var(--ease-dark)); transform: scaleY(var(--veil, 0)); transform-origin: 50% 100%; pointer-events: none; }
@@ -224,7 +224,30 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .swatches button { width: 4.4rem; height: 4.4rem; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; }
 .swatches i { width: 2.2rem; height: 2.2rem; border-radius: 50%; box-shadow: 0 0 0 1px rgb(242 241 238 / .35); transition: box-shadow .4s; }
 .swatches [aria-pressed="true"] i { box-shadow: 0 0 0 .4rem #08090c, 0 0 0 calc(.4rem + 1.5px) var(--text); }
-.no-gl.colors { height: 200vh; } .no-gl .picks, .no-gl .colors__sub { display: none; }
+.no-gl.colors { height: 300vh; } .no-gl .picks, .no-gl .colors__sub { display: none; }
+
+/* ---------- 06. Характеристики ---------- */
+.specs { --ease-dark: #0a0a0b, rgb(10 10 11 / .987) 8%, rgb(10 10 11 / .93) 19%, rgb(10 10 11 / .8) 33%, rgb(10 10 11 / .58) 49%, rgb(10 10 11 / .34) 65%, rgb(10 10 11 / .14) 81%, rgb(10 10 11 / .035) 92%, rgb(10 10 11 / 0); position: relative; z-index: 6; margin-top: -100vh; display: grid; grid-template-columns: var(--col-2) 1fr; align-items: start; background: var(--bg); }
+.specs::before { content: ""; position: absolute; inset: auto 0 calc(100% - 3px); height: 62vh; background: linear-gradient(to top, var(--ease-dark)); transform: scaleY(var(--veil, 0)); transform-origin: 50% 100%; pointer-events: none; }
+.specs::after { content: ""; position: sticky; z-index: 2; top: 0; grid-area: 1 / 2; height: 15rem; background: linear-gradient(var(--bg) 68%, rgb(10 10 11 / 0)); pointer-events: none; }   /* строки гаснут, не доходя до меню */
+.specs h2, .specs h3, .specs dl, .specs dd { margin: 0; font-weight: 500; }
+.specs__left { grid-area: 1 / 1; position: sticky; top: 0; height: 100vh; min-height: 56rem; }
+.specs__title { position: absolute; z-index: 3; left: calc(var(--gutter) - .4rem); top: 13rem; font-size: 7.4rem; line-height: 1; letter-spacing: -.06em; }
+.specs__pics { position: absolute; inset: 21rem 4rem 3rem var(--gutter); }
+.specs__pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: translateY(3rem) scale(.97); transition: opacity .45s ease, transform 1s var(--ease); -webkit-mask: linear-gradient(90deg, transparent, #000 8% 92%, transparent), linear-gradient(transparent, #000 var(--fade, 8%) 92%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 8% 92%, transparent), linear-gradient(transparent, #000 var(--fade, 8%) 92%, transparent); mask-composite: intersect; }
+.specs__pic:nth-child(4) { --fade: 30%; }
+.specs__pic.is-on { opacity: 1; transform: none; transition-delay: .12s; }
+.specs__pic.is-past { transform: translateY(-3rem) scale(.97); }
+.specs__right { grid-area: 1 / 2; padding: 13.6rem var(--gutter) 14rem 0; }
+.spec + .spec { margin-top: 11rem; }
+.spec__title { font-size: 4.2rem; line-height: 1.1; letter-spacing: -.05em; }
+.spec__list { margin-top: 2.6rem !important; }
+.spec__row { display: grid; grid-template-columns: 24rem 1fr; gap: 2rem; padding: 1.7rem 0 1.8rem; border-top: 1px solid rgb(242 241 238 / .16); font-size: 2.2rem; line-height: 2.8rem; letter-spacing: -.035em; }
+.spec__row:last-child { border-bottom: 1px solid rgb(242 241 238 / .16); }
+.spec__row dt { font-size: 1.8rem; color: #a6a6aa; }
+.spec__row dd span { display: block; margin-top: .3rem; font-size: 1.7rem; line-height: 2.3rem; letter-spacing: -.03em; color: #a6a6aa; }
+.spec__list--kit .spec__row { display: block; }
+.spec__note { margin-top: 2.4rem; color: #a6a6aa; }
 
 /* строки выезжают из-под маски, при уходе уезжают вверх */
 .line { display: block; overflow: hidden; padding: 0 .1em .14em; margin: 0 -.1em -.14em; }
@@ -271,6 +294,15 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
   .colors__name { font-size: 6rem; bottom: 13rem; }
   .buy { grid-template-columns: 1fr auto; gap: 2.4rem 1rem; } .buy__name { font-size: 4.6rem; }
   .buy__order { grid-column: 1 / -1; justify-self: stretch; justify-content: space-between; }
+  .specs { display: block; }
+  .specs::after { content: none; }
+  .specs__left { position: relative; height: auto; min-height: 0; padding-top: 12rem; }
+  .specs__title { position: static; padding: 0 var(--gutter); font-size: 4.6rem; }
+  .specs__pics { position: relative; inset: auto; height: 84vw; margin: 2rem 0 4rem; }
+  .specs__pic { opacity: 0 !important; } .specs__pic:last-child { opacity: 1 !important; transform: none !important; }
+  .specs__right { padding: 0 var(--gutter) 8rem; }
+  .spec + .spec { margin-top: 7rem; }
+  .spec__row { grid-template-columns: 15rem 1fr; gap: 1.4rem; }
   .part { position: static; padding: 0; white-space: normal; } .part::before, .part::after { display: none; }
 }
 

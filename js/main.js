@@ -37,7 +37,7 @@
   function readScroll() { target = reduce ? 0 : clamp((window.scrollY - hero.offsetTop) / range, 0, 1); }
 
   function render() {
-    if (window.scrollY > hero.offsetTop + hero.offsetHeight && current === target) return;
+    if (window.scrollY > hero.offsetTop + hero.offsetHeight && current === target && body.classList.contains('is-docked')) return;
     var k = ease(clamp(current / DOCK_AT, 0, 1));
     title.style.transform = 'translate3d(' + dock.x * k + 'px,' + dock.y * k + 'px,0) scale(' + (1 + (dock.s - 1) * k) + ')';
     body.classList.toggle('is-docked', k >= 1);
@@ -87,6 +87,23 @@
     });
   }, { rootMargin: '0px 0px -22% 0px' });
   document.querySelectorAll('[data-reveal]').forEach(function (el) { seen.observe(el); });
+  /* ---------- 06. Характеристики: картинка слева следует за разделом справа ---------- */
+  var specs = document.querySelector('[data-specs]');
+  var groups = [].slice.call(specs.querySelectorAll('[data-spec]')), pics = specs.querySelectorAll('[data-spec-pic]'), shownSpec = 0;
+  function readSpecs() {
+    var H = window.innerHeight, top = specs.getBoundingClientRect().top, now = 0;
+    // верх блока растворяет витрину цветов так же, как она растворяла «Что внутри»
+    if (top > -H) specs.style.setProperty('--veil', Math.max(0, Math.min(1, (H - top) / (H * .4))).toFixed(3));
+    if (top > H) return;
+    groups.forEach(function (g, i) { if (g.getBoundingClientRect().top < H * .55) now = i; });
+    if (now === shownSpec) return;
+    shownSpec = now;
+    pics.forEach(function (el, i) { el.classList.toggle('is-on', i === now); el.classList.toggle('is-past', i < now); });
+  }
+  window.addEventListener('scroll', readSpecs, { passive: true });
+  window.addEventListener('resize', readSpecs);
+  readSpecs();
+
   window.addEventListener('scroll', readNav, { passive: true });
   window.addEventListener('resize', readNav);
   readNav();

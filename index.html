@@ -11,7 +11,7 @@
 <link rel="preload" href="assets/fonts/onest-500-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/video/hero-poster-1920-v2.jpg" as="image">
 <link rel="modulepreload" href="js/vendor/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
 
@@ -196,11 +196,74 @@
       <div class="swatches" data-swatches role="group" aria-label="Цвет наушников"><button type="button" data-swatch aria-label="Обсидиан" title="Обсидиан" aria-pressed="false"><i style="background:#2b2b2e"></i></button><button type="button" data-swatch aria-label="Сталь" title="Сталь" aria-pressed="false"><i style="background:#a9a9a6"></i></button><button type="button" data-swatch aria-label="Лёд" title="Лёд" aria-pressed="false"><i style="background:#f3f3f0"></i></button></div>
     </div>
   </section>
+  <!-- 06. Характеристики: слева предмет, справа список; предмет меняется вместе с разделом -->
+  <section class="specs" id="specs" data-specs>
+    <div class="specs__left">
+      <h2 class="specs__title" data-reveal><span class="line"><span>Характеристики</span></span></h2>
+      <div class="specs__pics" aria-hidden="true">
+        <img class="specs__pic is-on" src="assets/img/spec-sound.webp" width="1000" height="1000" alt="" loading="lazy" data-spec-pic>
+        <img class="specs__pic" src="assets/img/spec-battery.webp" width="1000" height="1000" alt="" loading="lazy" data-spec-pic>
+        <img class="specs__pic" src="assets/img/spec-link.webp" width="1000" height="1000" alt="" loading="lazy" data-spec-pic>
+        <img class="specs__pic" src="assets/img/spec-fit.webp" width="1000" height="1000" alt="" loading="lazy" data-spec-pic>
+        <img class="specs__pic" src="assets/img/spec-kit.webp" width="1200" height="1000" alt="" loading="lazy" data-spec-pic>
+      </div>
+    </div>
+    <div class="specs__right">
+      <section class="spec" data-spec>
+        <h3 class="spec__title">Звук</h3>
+        <dl class="spec__list">
+          <div class="spec__row"><dt>Драйверы</dt><dd>50&nbsp;мм и&nbsp;30&nbsp;мм<span>По&nbsp;два в&nbsp;каждой чаше</span></dd></div>
+          <div class="spec__row"><dt>Шумоподавление</dt><dd>до&nbsp;35&nbsp;дБ<span>Лучше всего убирает ровный гул: метро, самолёт, кондиционер</span></dd></div>
+          <div class="spec__row"><dt>Диапазон частот</dt><dd>20&nbsp;Гц&nbsp;– 20&nbsp;кГц<span>Всё, что слышит человек</span></dd></div>
+          <div class="spec__row"><dt>Импеданс</dt><dd>32&nbsp;Ом</dd></div>
+          <div class="spec__row"><dt>Пиковая мощность</dt><dd>30&nbsp;Вт</dd></div>
+        </dl>
+      </section>
+      <section class="spec" data-spec>
+        <h3 class="spec__title">Батарея</h3>
+        <dl class="spec__list">
+          <div class="spec__row"><dt>Время работы</dt><dd>до&nbsp;60&nbsp;ч на&nbsp;каждой<span>Двух хватит на&nbsp;месяц по&nbsp;4&nbsp;часа в&nbsp;день</span></dd></div>
+          <div class="spec__row"><dt>Ёмкость</dt><dd>2&nbsp;× 900&nbsp;мА·ч<span>Меняются без&nbsp;инструментов</span></dd></div>
+          <div class="spec__row"><dt>Зарядка</dt><dd>1,5&nbsp;ч<span>В&nbsp;док-станции, наушники для&nbsp;этого не&nbsp;нужны</span></dd></div>
+        </dl>
+      </section>
+      <section class="spec" data-spec>
+        <h3 class="spec__title">Связь</h3>
+        <dl class="spec__list">
+          <div class="spec__row"><dt>Bluetooth</dt><dd>5.4<span>Телефон, планшет, ноутбук</span></dd></div>
+          <div class="spec__row"><dt>Радиоканал</dt><dd>2,4&nbsp;ГГц<span>Компьютер, через док-станцию</span></dd></div>
+          <div class="spec__row"><dt>Радиус</dt><dd>до&nbsp;10&nbsp;м</dd></div>
+          <div class="spec__row"><dt>Микрофоны</dt><dd>съёмный и&nbsp;встроенный<span>Капсюль съёмного&nbsp;— 6&nbsp;мм</span></dd></div>
+        </dl>
+      </section>
+      <section class="spec" data-spec>
+        <h3 class="spec__title">Посадка</h3>
+        <dl class="spec__list">
+          <div class="spec__row"><dt>Вес</dt><dd>385&nbsp;г</dd></div>
+          <div class="spec__row"><dt>Амбушюры</dt><dd>пена с&nbsp;памятью формы</dd></div>
+          <div class="spec__row"><dt>Оголовье</dt><dd>углеродистая сталь<span>С&nbsp;мягкой накладкой под&nbsp;макушкой</span></dd></div>
+        </dl>
+      </section>
+      <section class="spec" data-spec>
+        <h3 class="spec__title">В&nbsp;коробке</h3>
+        <ul class="spec__list spec__list--kit">
+          <li class="spec__row">Наушники Vanta&nbsp;One</li>
+          <li class="spec__row">Две батареи</li>
+          <li class="spec__row">Док-станция</li>
+          <li class="spec__row">Съёмный микрофон</li>
+          <li class="spec__row">Два кабеля USB-C</li>
+          <li class="spec__row">Подставка</li>
+          <li class="spec__row">Чехол</li>
+        </ul>
+        <p class="spec__note">Гарантия 2&nbsp;года</p>
+      </section>
+    </div>
+  </section>
 </main>
 
-<script src="js/main.js?v=7" defer></script>
-<script type="module" src="js/scene.js?v=7"></script>
-<script type="module" src="js/anatomy.js?v=7"></script>
-<script type="module" src="js/colors.js?v=7"></script>
+<script src="js/main.js?v=8" defer></script>
+<script type="module" src="js/scene.js?v=8"></script>
+<script type="module" src="js/anatomy.js?v=8"></script>
+<script type="module" src="js/colors.js?v=8"></script>
 </body>
 </html>
