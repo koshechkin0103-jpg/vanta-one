@@ -6,7 +6,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sgnPow = (v, p) => Math.sign(v) * Math.pow(Math.abs(v), p);
 
 // Поверхность по функции (u, v) -> точка. Нормали считаются аналитически, без швов.
-function surface(fn, nu, nv, uvFn) {
+export function surface(fn, nu, nv, uvFn) {
   const pos = [], nor = [], uv = [], idx = [];
   const p = V(), a = V(), b = V(), c = V(), d = V(), e = 1e-3;
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
@@ -54,10 +54,10 @@ function ribbon(keys, nu, round, uvK) {
   }, nu, 48, (u, v) => [v * uvK[0], u * uvK[1]]);
 }
 
-function canvasTexture(w, h, draw, repeat) {
+export function canvasTexture(w, h, draw, repeat, color = false) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); t.anisotropy = 8;
   return t;
 }
@@ -80,6 +80,14 @@ const leather = () => canvasTexture(256, 256, (g, w, h) => {
     for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) { g.beginPath(); g.ellipse(x + dx, y + dy, r * 1.6, r, rnd() * 3, 0, 7); g.fill(); }
   }
 }, [1, 1]);
+
+// Размеры и положение чаши; купол нужен и для разлёта деталей.
+export const CUP = { RY: .262, RZ: .184, D: .15, TILT: -.34, X: .262, Y: -.245 };
+export const dome = (from = 0, to = 1, k = 1) => surface((u, v, o) => {
+  const a = lerp(from, to, u) * Math.PI / 2, t = v * Math.PI * 2, r = Math.pow(Math.sin(a), 2 / 2.5);
+  o.set(CUP.D * k * Math.cos(a), CUP.RY * k * r * Math.sin(t), CUP.RZ * k * r * Math.cos(t) * (1 + .05 * r * Math.sin(t)));
+}, 72, 128, (u, v, p) => [p.z * 1.7, p.y * 1.7]);
+const lerp = (a, b, t) => a + (b - a) * t;
 
 export const FINISHES = {
   steel:    { metal: '#bdbcb8', chrome: '#d9d8d5', soft: '#1b1b1d' },
@@ -115,14 +123,11 @@ export function createHeadphones(finish = 'steel') {
 
   /* ---- одна сторона, вторая получается зеркально ---- */
   const side = new THREE.Group();
-  const RY = .262, RZ = .184, D = .15, TILT = -.34;
-  const M = new THREE.Matrix4().makeRotationZ(TILT).setPosition(.262, -.245, 0);
-  const cup = new THREE.Group(); cup.applyMatrix4(M); side.add(cup);
+  const { RY, RZ, D, TILT } = CUP;
+  const M = new THREE.Matrix4().makeRotationZ(TILT).setPosition(CUP.X, CUP.Y, 0);
+  const cup = new THREE.Group(); cup.name = 'cup'; cup.applyMatrix4(M); side.add(cup);
 
-  add(cup, surface((u, v, o) => {
-    const a = u * Math.PI / 2, t = v * Math.PI * 2, r = Math.pow(Math.sin(a), 2 / 2.5);
-    o.set(D * Math.cos(a), RY * r * Math.sin(t), RZ * r * Math.cos(t) * (1 + .05 * r * Math.sin(t)));
-  }, 72, 128, (u, v, p) => [p.z * 1.7, p.y * 1.7]), metal);
+  add(cup, dome(), metal).name = 'shell';
   add(cup, surface((u, v, o) => {                        // тёмный зазор между чашей и амбушюрой
     const t = v * Math.PI * 2; o.set(.002 - u * .02, (RY - .006) * Math.sin(t), (RZ - .006) * Math.cos(t));
   }, 1, 96), dark);
@@ -130,15 +135,16 @@ export function createHeadphones(finish = 'steel') {
     const t = u * Math.PI * 2, a = v * Math.PI * 2, k = 2 / 2.35;
     const r = sgnPow(Math.cos(a), k) * .068, x = sgnPow(Math.sin(a), k) * .078;
     o.set(-.081 + x, (RY - .056 + r) * Math.sin(t), (RZ + .010 - .062 + r) * Math.cos(t));
-  }, 128, 48, (u, v) => [u * 9, v * 3]), soft);
+  }, 128, 48, (u, v) => [u * 9, v * 3]), soft).name = 'cushion';
   add(cup, surface((u, v, o) => {                        // тканевая сетка внутри
     const t = v * Math.PI * 2; o.set(-.04 - .012 * (1 - u * u), .17 * u * Math.sin(t), .1 * u * Math.cos(t));
-  }, 8, 64), dark).material.side = THREE.DoubleSide;
+  }, 8, 64), dark.clone());
+  const grid = cup.children[cup.children.length - 1]; grid.name = 'mesh'; grid.material.side = THREE.DoubleSide;
 
   /* держатель: муфта, стойка и полированная лента вокруг чаши */
   const up = (y, w, t) => ({ p: V(A + .001, y, 0), n: V(1, 0, 0), w, t });
-  add(side, ribbon([up(.1, .13, .024), up(.07, .129, .024), up(.045, .127, .024)], 12, .3, [1, 1]), metal);
-  add(side, ribbon([up(.0725, .1312, .0252), up(.0715, .1312, .0252), up(.0705, .1312, .0252)], 3, .3, [1, 1]), dark);
+  add(side, ribbon([up(.1, .13, .024), up(.07, .129, .024), up(.045, .127, .024)], 12, .3, [1, 1]), metal).name = 'sleeve';
+  add(side, ribbon([up(.0725, .1312, .0252), up(.0715, .1312, .0252), up(.0705, .1312, .0252)], 3, .3, [1, 1]), dark).name = 'sleeve';
   const onCup = (z, y, w, t, lift) => {
     const r = Math.min(.999, Math.hypot(y / RY, z / RZ));
     const c = Math.sqrt(1 - Math.pow(r, 2.5));
@@ -158,7 +164,7 @@ export function createHeadphones(finish = 'steel') {
   ], 110, .62, [1, 1]), chrome);
 
   root.add(side);
-  const mirror = side.clone(); mirror.scale.x = -1; root.add(mirror);
+  const mirror = side.clone(); mirror.name = 'left'; mirror.scale.x = -1; root.add(mirror);
 
   root.userData.setFinish = name => {
     const k = FINISHES[name]; if (!k) return;

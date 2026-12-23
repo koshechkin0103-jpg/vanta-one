@@ -11,7 +11,7 @@
 <link rel="preload" href="assets/fonts/onest-500-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/video/hero-poster-1920.jpg" as="image">
 <link rel="modulepreload" href="js/vendor/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -108,6 +108,7 @@
   </section>
 
   <!-- 03. Манифест: наплывает на сцену, слева текст стоит, справа едут карточки -->
+  <div class="manifest-pin">
   <section class="manifest" data-manifest>
     <div class="manifest__left" data-reveal>
       <h2 class="manifest__title"><span class="line"><span>Сделаны,</span></span><span class="line"><span>чтобы не&nbsp;снимать</span></span></h2>
@@ -137,9 +138,28 @@
       </li>
     </ul>
   </section>
+  </div>
+
+  <!-- 04. Что внутри: чаша раскладывается на детали -->
+  <section class="anatomy" data-anatomy>
+    <div class="anatomy__stage">
+      <canvas class="anatomy__gl" data-anatomy-gl aria-hidden="true"></canvas>
+      <h2 class="anatomy__title"><span class="line"><span>Что внутри</span></span></h2>
+      <p class="anatomy__lead rise">Шесть деталей, от&nbsp;которых зависят звук, время работы и&nbsp;посадка.</p>
+      <ul class="anatomy__parts">
+        <li class="part part--top" data-part="lid" data-side="top"><b>Магнитная крышка</b><span>Снимается без&nbsp;инструментов</span></li>
+        <li class="part part--bottom" data-part="battery" data-side="bottom"><b>Батарея 900&nbsp;мА·ч</b><span>60&nbsp;часов, меняется на&nbsp;ходу</span></li>
+        <li class="part part--top" data-part="board" data-side="top"><b>Плата</b><span>Bluetooth&nbsp;5.4 и&nbsp;2,4&nbsp;ГГц</span></li>
+        <li class="part part--bottom" data-part="d50" data-side="bottom"><b>Драйвер 50&nbsp;мм</b><span>Бас и&nbsp;середина</span></li>
+        <li class="part part--top" data-part="d30" data-side="top"><b>Драйвер 30&nbsp;мм</b><span>Верхние частоты</span></li>
+        <li class="part part--bottom" data-part="cushion" data-side="bottom"><b>Амбушюра</b><span>Пена с&nbsp;памятью формы</span></li>
+      </ul>
+    </div>
+  </section>
 </main>
 
-<script src="js/main.js?v=3" defer></script>
-<script type="module" src="js/scene.js?v=3"></script>
+<script src="js/main.js?v=4" defer></script>
+<script type="module" src="js/scene.js?v=4"></script>
+<script type="module" src="js/anatomy.js?v=4"></script>
 </body>
 </html>

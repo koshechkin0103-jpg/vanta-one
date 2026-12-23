@@ -121,7 +121,9 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .btn i::before { content: ""; width: .8rem; height: .8rem; border: solid var(--text); border-width: 0 2px 2px 0; transform: translateY(-.15rem) rotate(45deg); }
 
 /* ---------- 03. Манифест ---------- */
-.manifest { --line: rgb(242 241 238 / .13); position: relative; z-index: 3; margin-top: -100vh; display: grid; grid-template-columns: 1fr 1fr; align-items: start; background: var(--bg); border-top: 1px solid var(--line); }
+.manifest-pin { position: relative; z-index: 3; margin-top: -100vh; }
+.manifest-pin::after { content: ""; display: block; height: 100vh; }      /* стоит, пока наплывает следующий блок */
+.manifest { --line: rgb(242 241 238 / .13); position: sticky; top: -100vh; display: grid; grid-template-columns: 1fr 1fr; align-items: start; background: var(--bg); border-top: 1px solid var(--line); }
 .manifest h2, .manifest h3 { margin: 0; font-weight: 500; }
 .manifest__left { position: sticky; top: 0; height: 100vh; min-height: 56rem; padding: 9.8rem 4rem 6.6rem var(--gutter); display: flex; flex-direction: column; align-items: flex-start; }
 .manifest__title { margin-left: -.4rem; font-size: 6.4rem; line-height: 1.02; letter-spacing: -.06em; }
@@ -141,6 +143,22 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 /* над манифестом в шапке остаются логотип и корзина: меню ложилось бы на текст */
 .header__nav, .header::after { transition: opacity .4s ease, visibility 0s; }
 .is-nav-off .header__nav, .is-nav-off .header::after { opacity: 0; visibility: hidden; transition-delay: 0s, .4s; }
+
+/* ---------- 04. Что внутри ---------- */
+.anatomy { position: relative; z-index: 4; margin-top: -100vh; height: 420vh; }
+.anatomy__stage { position: sticky; top: 0; height: 100vh; min-height: 56rem; overflow: hidden; background: var(--bg); border-top: 1px solid rgb(242 241 238 / .13); }
+.anatomy__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.anatomy__title { position: absolute; left: calc(var(--gutter) - .4rem); top: 13rem; margin: 0; font-weight: 500; font-size: 7.4rem; line-height: 1; letter-spacing: -.06em; }
+.anatomy__lead { position: absolute; left: 69.7vw; top: 14.6rem; width: 38rem; line-height: 2.4rem; color: #b9b9bd; }
+.part { position: absolute; left: 0; top: 0; padding-left: 1.2rem; font-size: 1.6rem; line-height: 2.2rem; white-space: nowrap; opacity: 0; transition: opacity .5s ease; }
+.part.is-on { opacity: 1; }
+.part b { display: block; font-weight: 500; }
+.part span { color: #a6a6aa; }
+.part::before { content: ""; position: absolute; left: 0; width: 1px; height: var(--len, 0); background: rgb(242 241 238 / .4); transform: scaleY(0); transition: transform .7s var(--ease); }
+.part::after { content: ""; position: absolute; left: -.4rem; width: .9rem; height: .9rem; border-radius: 50%; background: var(--accent); }
+.part--top::before { top: 0; transform-origin: 0 100%; } .part--top::after { top: calc(var(--len, 0px) - .45rem); }
+.part--bottom::before { bottom: 0; transform-origin: 0 0; } .part--bottom::after { bottom: calc(var(--len, 0px) - .45rem); }
+.part.is-on::before { transform: none; }
 
 /* строки выезжают из-под маски, при уходе уезжают вверх */
 .line { display: block; overflow: hidden; padding: 0 .1em .14em; margin: 0 -.1em -.14em; }
@@ -177,6 +195,10 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
   .manifest__right { border-left: 0; border-top: 1px solid var(--line); }
   .reason { height: auto; min-height: 34rem; padding: 5rem var(--gutter); }
   .reason__text { width: auto; }
+  .anatomy__title { font-size: 4.6rem; }
+  .anatomy__lead { left: var(--gutter); right: var(--gutter); top: 19rem; width: auto; }
+  .anatomy__parts { position: absolute; inset: auto var(--gutter) 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.6rem; }
+  .part { position: static; padding: 0; white-space: normal; } .part::before, .part::after { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
