@@ -42,7 +42,7 @@
     media.style.transform = 'translate3d(' + mouse.cx * -8 + 'px,' + mouse.cy * -5 + 'px,0)';
     if (video.readyState >= 2 && !video.seeking) {
       var t = clamp(current / VIDEO_END, 0, 1) * (video.duration - .06);
-      if (Math.abs(video.currentTime - t) > .015) video.currentTime = t;
+      if (Math.abs(video.currentTime - t) > .008) video.currentTime = t;
     }
   }
 
