@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanta One — беспроводные наушники, до 120 часов музыки</title>
+<meta name="description" content="Полноразмерные беспроводные наушники с двумя драйверами в каждой чаше, шумоподавлением и сменными батареями.">
+<meta name="theme-color" content="#0a0a0b">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="preload" href="assets/fonts/onest-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/onest-500-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/video/hero-poster.jpg" as="image">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a class="header__logo" href="#top" aria-label="Vanta, в начало страницы">Vanta®</a>
+  <nav class="header__nav" aria-label="Основное меню">
+    <ul class="header__col header__col--1">
+      <li><a href="#sound">Звук</a></li>
+      <li><a href="#comfort">Комфорт</a></li>
+      <li><a href="#colors">Цвета</a></li>
+    </ul>
+    <ul class="header__col header__col--2">
+      <li><a href="#specs">Характеристики</a></li>
+      <li><a href="#faq">Вопросы</a></li>
+    </ul>
+  </nav>
+  <a class="header__cart" href="#order">+ Корзина</a>
+</header>
+
+<main id="top">
+  <!-- 01. Первый экран: видео перематывается скроллом -->
+  <section class="hero" data-hero>
+    <div class="hero__stage">
+      <div class="hero__media" data-hero-media>
+        <video class="hero__video" data-hero-video data-src="assets/video/hero.mp4"
+               poster="assets/video/hero-poster.jpg" muted playsinline preload="none"
+               aria-hidden="true" tabindex="-1"></video>
+      </div>
+      <div class="hero__shade" aria-hidden="true"></div>
+
+      <h1 class="hero__title" data-hero-title><span class="hero__title-in">Vanta®</span></h1>
+
+      <p class="hero__lead reveal">Полноразмерные беспроводные наушники с&nbsp;двумя драйверами в&nbsp;каждой чаше, шумоподавлением и&nbsp;сменными батареями. До&nbsp;120&nbsp;часов музыки без&nbsp;розетки.</p>
+
+      <div class="hero__info reveal">
+        <p class="hero__label">Инфо</p>
+        <p class="hero__text">Две батареи по&nbsp;60 часов: пока одна играет, вторая заряжается в&nbsp;док-станции. Работают с&nbsp;телефоном, ноутбуком и&nbsp;компьютером.</p>
+      </div>
+
+      <p class="hero__colors reveal"><span class="hero__label">(Цвета)</span><span>Обсидиан, Лёд, Графит</span></p>
+    </div>
+  </section>
+</main>
+
+<script src="js/main.js" defer></script>
+</body>
+</html>

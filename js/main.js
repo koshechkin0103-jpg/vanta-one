@@ -1,0 +1,90 @@
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var body = document.body;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+
+  /* ---------- 01. Первый экран ---------- */
+  var hero = document.querySelector('[data-hero]');
+  var media = hero.querySelector('[data-hero-media]');
+  var video = hero.querySelector('[data-hero-video]');
+  var title = hero.querySelector('[data-hero-title]');
+  var logo = document.querySelector('.header__logo');
+
+  var DOCK_AT = .5;        // к этой доле прокрутки название становится логотипом
+  var VIDEO_END = .94;     // дальше кадр замирает, чтобы его успели рассмотреть
+  var SMOOTH = 7;          // чем меньше, тем плавнее догоняет скролл
+
+  var target = 0, current = 0, range = 1, dock = { x: 0, y: 0, s: 1 };
+  var mouse = { x: 0, y: 0, cx: 0, cy: 0 };
+
+  function measure() {
+    range = Math.max(1, hero.offsetHeight - window.innerHeight);
+    title.style.transform = 'none';
+    // offset-координаты: на них не влияют transform и прокрутка
+    var s = parseFloat(getComputedStyle(logo).fontSize) / parseFloat(getComputedStyle(title).fontSize);
+    dock.s = s;
+    dock.x = logo.offsetLeft - title.offsetLeft;
+    dock.y = logo.offsetTop + (logo.offsetHeight - title.offsetHeight * s) / 2 - title.offsetTop;
+    readScroll();
+    render();
+  }
+
+  function readScroll() { target = reduce ? 0 : clamp((window.scrollY - hero.offsetTop) / range, 0, 1); }
+
+  function render() {
+    var k = ease(clamp(current / DOCK_AT, 0, 1));
+    title.style.transform = 'translate3d(' + dock.x * k + 'px,' + dock.y * k + 'px,0) scale(' + (1 + (dock.s - 1) * k) + ')';
+    body.classList.toggle('is-docked', k >= 1);
+    media.style.transform = 'translate3d(' + mouse.cx * -8 + 'px,' + mouse.cy * -5 + 'px,0)';
+    if (video.readyState >= 2 && !video.seeking) {
+      var t = clamp(current / VIDEO_END, 0, 1) * (video.duration - .06);
+      if (Math.abs(video.currentTime - t) > .015) video.currentTime = t;
+    }
+  }
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(.1, (now - last) / 1000);
+    last = now;
+    current += (target - current) * (1 - Math.exp(-dt * SMOOTH));
+    if (Math.abs(target - current) < .0004) current = target;
+    mouse.cx += (mouse.x - mouse.cx) * (1 - Math.exp(-dt * 4));
+    mouse.cy += (mouse.y - mouse.cy) * (1 - Math.exp(-dt * 4));
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  // Ролик загружаем целиком: тогда перемотка мгновенна на любом хостинге.
+  function loadVideo() {
+    var src = video.dataset.src;
+    var use = function (url) { video.preload = 'auto'; video.src = url; video.load(); };
+    if (!/^https?:$/.test(location.protocol)) { use(src); return; }
+    fetch(src)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(function (b) { use(URL.createObjectURL(b)); })
+      .catch(function () { use(src); });
+  }
+
+  window.addEventListener('scroll', readScroll, { passive: true });
+  window.addEventListener('resize', measure);
+  if (!reduce && window.matchMedia('(pointer: fine)').matches) {
+    window.addEventListener('pointermove', function (e) {
+      mouse.x = e.clientX / window.innerWidth * 2 - 1;
+      mouse.y = e.clientY / window.innerHeight * 2 - 1;
+    }, { passive: true });
+  }
+
+  measure();
+  current = target;
+  if (!reduce) loadVideo();
+  requestAnimationFrame(frame);
+
+  var ready = function () { measure(); root.classList.add('is-ready'); };
+  if (document.fonts && document.fonts.ready) {
+    Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1500); })]).then(ready);
+  } else ready();
+})();
