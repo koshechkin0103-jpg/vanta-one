@@ -42,7 +42,7 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .header__col a:hover, .header__cart:hover { background-size: 100% 1px; }
 
 /* ---------- 01. Первый экран ---------- */
-.hero { position: relative; height: 340vh; }
+.hero { position: relative; height: 440vh; }            /* 340vh ролик + 100vh стоит под наплывом */
 .hero__stage { position: sticky; top: 0; height: 100vh; min-height: 56rem; overflow: hidden; }
 .hero__media { position: absolute; inset: -1.5%; background: url("../assets/video/hero-poster-1920.jpg") 50% 30% / cover; will-change: transform; }
 .hero__video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
@@ -73,6 +73,64 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .js.is-ready .hero__info.reveal { transition-delay: .72s; }
 .js.is-ready .hero__colors.reveal { transition-delay: .84s; }
 
+/* ---------- 02. Скролл-сцена ---------- */
+.scene { --seg: 130vh; position: relative; z-index: 2; margin-top: -100vh; height: calc(100vh + 5 * var(--seg) + 50vh); }
+.scene__stage { position: sticky; top: 0; height: 100vh; min-height: 56rem; overflow: hidden; background: var(--bg); }
+.scene__anchor { position: absolute; top: calc(var(--stage) * var(--seg)); }
+.scene__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+.scene__word { position: absolute; left: 50%; top: 50%; z-index: 0; font-size: 36rem; line-height: 1; letter-spacing: -.07em; white-space: nowrap; transform-origin: 0 0; will-change: transform; }
+
+.beat { position: absolute; inset: 0; z-index: 2; pointer-events: none; visibility: hidden; transition: visibility 0s .5s; }
+.beat.is-in { visibility: visible; transition-delay: 0s; }
+.beat.is-in a { pointer-events: auto; }
+.beat__label { font-size: 1.6rem; line-height: 2.2rem; color: #b9b9bd; }
+.beat__title { font-size: 6.4rem; line-height: 1.02; letter-spacing: -.055em; }
+.beat__text { font-size: 2.1rem; line-height: 2.7rem; margin-top: 2.8rem; }
+.beat h2 { font-weight: 500; margin: 0; }
+
+.beat--intro .beat__label { position: absolute; left: var(--gutter); bottom: 12.2rem; }
+.beat--intro .beat__tag { position: absolute; inset: auto 0 10rem; text-align: center; font-size: 2.1rem; line-height: 2.7rem; }
+.beat--left > *, .beat--right > * { width: 47rem; }
+.beat--left, .beat--right { display: flex; flex-direction: column; justify-content: center; }
+.beat--left { left: calc(var(--gutter) + 5vw); }
+.beat--right { left: 57vw; }
+.beat--left .beat__label, .beat--right .beat__label { margin-bottom: 1.6rem; }
+.beat--cards .beat__label { position: absolute; left: calc(var(--gutter) + 5vw); bottom: 21.4rem; }
+.beat--cards .beat__title { position: absolute; left: calc(var(--gutter) + 5vw - .4rem); bottom: 7rem; }
+.card { position: absolute; right: 9vw; width: 30.2rem; height: 17rem; border: 1px solid rgb(242 241 238 / .14); border-radius: 1.6rem; background: rgb(24 24 26 / .72); overflow: hidden; }
+.card--1 { top: 21rem; }
+.card--2 { top: 39.4rem; }
+.card__label { position: absolute; left: 2.2rem; bottom: 1.8rem; font-size: 1.6rem; line-height: 2rem; color: #d2d2d4; }
+.card__big { position: absolute; left: 2rem; top: 2.2rem; font-size: 5.2rem; line-height: 1; letter-spacing: -.06em; }
+.card__wave { position: absolute; left: 2.2rem; right: 2.2rem; top: 2.4rem; width: calc(100% - 4.4rem); height: 7rem; color: var(--text); }
+.card__photo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card--foam::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(10 10 11 / .85)); }
+.card--foam .card__label { z-index: 1; }
+.beat--final { text-align: center; }
+.beat__final { position: absolute; inset: 28rem 0 auto; font-size: 4.4rem; line-height: 1.1; letter-spacing: -.05em; }
+.beat__buttons { position: absolute; inset: 41rem 0 auto; display: flex; justify-content: center; gap: 1.2rem; }
+.beat--final .beat__label { position: absolute; inset: 51rem 0 auto; }
+.beat__price { position: absolute; inset: 53.6rem 0 auto; font-size: 3.4rem; line-height: 1.2; letter-spacing: -.04em; }
+.beat__kit { position: absolute; inset: auto 0 5.6rem; font-size: 1.6rem; color: #b9b9bd; }
+
+.btn { display: inline-flex; align-items: center; gap: 1rem; height: 4.8rem; padding: 0 2.2rem; border: 1px solid rgb(242 241 238 / .4); border-radius: 99rem; font-size: 1.7rem; transition: background .4s, border-color .4s; }
+.btn:hover { background: rgb(242 241 238 / .1); border-color: rgb(242 241 238 / .8); }
+.btn--light { background: var(--text); border-color: var(--text); color: var(--bg); padding-left: .8rem; }
+.btn--light:hover { background: #fff; }
+.btn i { width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--bg); display: grid; place-items: center; }
+.btn i::before { content: ""; width: .8rem; height: .8rem; border: solid var(--text); border-width: 0 2px 2px 0; transform: translateY(-.15rem) rotate(45deg); }
+
+/* строки выезжают из-под маски, при уходе уезжают вверх */
+.line { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
+.line > span { display: block; transform: translateY(110%); transition: transform .8s var(--ease); }
+.line + .line > span { transition-delay: .07s; }
+.rise { opacity: 0; translate: 0 2.4rem; transition: opacity .6s ease, translate .9s var(--ease); }
+.is-in .line > span { transform: none; }
+.is-in .rise { opacity: 1; translate: 0 0; transition-delay: .12s; }
+.is-in .card--2.rise { transition-delay: .2s; }
+.is-past .line > span { transform: translateY(-110%); transition-duration: .5s; }
+.is-past .rise { translate: 0 -2rem; transition-duration: .4s; }
+
 /* Дизайн десктопный. Ниже — чтобы на узких окнах ничего не ломалось. */
 @media (max-width: 899px) {
   html { font-size: 8.4px; }
@@ -80,9 +138,19 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
   .header__nav::before, .header__nav::after, .header::after, .header__cart, .hero__info, .hero__colors { display: none; }
   .hero__title { font-size: 25vw; bottom: 15.5rem; }
   .hero__lead { width: auto; right: var(--gutter); }
+  .scene__word { font-size: 28vw; }
+  .beat__title { font-size: 4.6rem; }
+  .beat--left, .beat--right { left: 0; justify-content: flex-end; padding: 0 var(--gutter) 5rem; }
+  .beat--left > *, .beat--right > * { width: auto; }
+  .beat--intro .beat__label { display: none; }
+  .beat--intro .beat__tag { padding: 0 var(--gutter); }
+  .beat--cards .beat__label { left: var(--gutter); bottom: 15.6rem; }
+  .beat--cards .beat__title { left: var(--gutter); bottom: 5rem; }
+  .card { width: calc(50vw - 2.6rem); height: 14rem; top: 13rem; right: auto; }
+  .card--1 { left: var(--gutter); } .card--2 { right: var(--gutter); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero { height: 100vh; }
+  .hero { height: 200vh; }
   .js * { transition: none !important; }
 }

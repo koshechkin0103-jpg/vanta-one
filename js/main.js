@@ -22,7 +22,8 @@
   var mouse = { x: 0, y: 0, cx: 0, cy: 0 };
 
   function measure() {
-    range = Math.max(1, hero.offsetHeight - window.innerHeight);
+    // последние 100vh герой стоит на месте: на него наплывает следующий блок
+    range = Math.max(1, hero.offsetHeight - 2 * window.innerHeight);
     title.style.transform = 'none';
     // offset-координаты: на них не влияют transform и прокрутка
     var s = parseFloat(getComputedStyle(logo).fontSize) / parseFloat(getComputedStyle(title).fontSize);
@@ -36,6 +37,7 @@
   function readScroll() { target = reduce ? 0 : clamp((window.scrollY - hero.offsetTop) / range, 0, 1); }
 
   function render() {
+    if (window.scrollY > hero.offsetTop + hero.offsetHeight && current === target) return;
     var k = ease(clamp(current / DOCK_AT, 0, 1));
     title.style.transform = 'translate3d(' + dock.x * k + 'px,' + dock.y * k + 'px,0) scale(' + (1 + (dock.s - 1) * k) + ')';
     body.classList.toggle('is-docked', k >= 1);
