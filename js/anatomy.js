@@ -1,6 +1,6 @@
 // 04. «Что внутри»: наушники поворачиваются, оголовье уезжает, чаша раскладывается в ряд.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, studioEnvironment, surface, dome, canvasTexture, CUP } from './headphones.js?v=5';
+import { createHeadphones, studioEnvironment, surface, dome, canvasTexture, CUP, inTurn } from './headphones.js?v=6';
 
 const section = document.querySelector('[data-anatomy]');
 const canvas = section.querySelector('[data-anatomy-gl]');
@@ -242,4 +242,4 @@ addEventListener('scroll', read, { passive: true });
 addEventListener('resize', measure);
 if (!reduce && matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 // тяжёлую подготовку делаем, когда страница уже загрузилась
-(document.fonts?.ready ?? Promise.resolve()).then(() => (window.requestIdleCallback ?? (f => setTimeout(f, 300)))(start, { timeout: 2000 }));
+inTurn(start);

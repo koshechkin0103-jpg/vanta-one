@@ -1,6 +1,6 @@
 // 02. Скролл-сцена: чёрный блок наплывает на первый экран, внутри вращается 3D-модель.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, studioEnvironment } from './headphones.js?v=5';
+import { createHeadphones, studioEnvironment, inTurn } from './headphones.js?v=6';
 
 const section = document.querySelector('[data-scene]');
 const canvas = section.querySelector('[data-scene-gl]');
@@ -145,8 +145,11 @@ function frame(now) {
   if (renderer) render3D(reduce ? 0 : now / 1000);
 }
 
-try { init3D(); renderFoam(); }
-catch (err) { console.warn('3D недоступно', err); renderer = null; section.classList.add('no-gl'); }
+inTurn(() => {
+  try { init3D(); renderFoam(); }
+  catch (err) { console.warn('3D недоступно', err); renderer = null; section.classList.add('no-gl'); }
+  measure();
+});
 measure();
 enter = enterT; stage = stageT;
 addEventListener('scroll', readScroll, { passive: true });

@@ -105,7 +105,14 @@
   if (!reduce) loadVideo();
   requestAnimationFrame(frame);
 
-  var ready = function () { measure(); root.classList.add('is-ready'); };
+  // 3D-блоки начинают собираться только после того, как первый экран показался
+  var shown;
+  window.vantaShown = new Promise(function (r) { shown = r; });
+  var ready = function () {
+    measure(); root.classList.add('is-ready');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(shown, 60); }); });
+    setTimeout(shown, 1200);
+  };
   if (document.fonts && document.fonts.ready) {
     Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1500); })]).then(ready);
   } else ready();

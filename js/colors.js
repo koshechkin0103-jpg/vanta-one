@@ -1,6 +1,6 @@
 // 05. Цвета: три пары на сцене → платформа метро → облёт с фразами → гравировка → итог.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP } from './headphones.js?v=5';
+import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP, inTurn, pause } from './headphones.js?v=6';
 
 const section = document.querySelector('[data-colors]');
 const stage = section.querySelector('.colors__stage');
@@ -297,14 +297,16 @@ function buildComposite() {
   quad = new THREE.Scene(); const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), comp); m.frustumCulled = false; quad.add(m); quadCam = new THREE.Camera();
 }
 
-function init() {
+async function init() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   env = studioEnvironment(renderer); camera = new THREE.PerspectiveCamera(26, 1, .05, 60);
   textures(); buildComposite();
-  const src = createHeadphones('steel');
-  const low = createHeadphones('steel', .35);
-  line = buildLine(createHeadphones('steel', .7), low); room = buildRoom(); studio = buildStudio();
+  await pause(); const src = createHeadphones('steel');
+  await pause(); const low = createHeadphones('steel', .35), mid = createHeadphones('steel', .7);
+  await pause(); line = buildLine(mid, low);
+  await pause(); room = buildRoom(); studio = buildStudio();
+  await pause();
   hero = ownCopy(src); engraving = buildEngraving();
   hero.children.find(o => o.isGroup && o.name !== 'left').getObjectByName('cup').add(engraving.mesh);
   ghost = ownCopy(low); room.ghost.add(ghost); setFinish(picked); setName('');
@@ -398,11 +400,11 @@ stage.addEventListener('pointermove', e => { if (drag !== null) spinT = clamp((e
 const drop = e => { if (drag === null) return; const dx = e.clientX - drag; drag = null; spinT = 0; stage.classList.remove('is-drag'); if (e.type === 'pointerup' && Math.abs(dx) > W * .08) choose(picked - Math.sign(dx), -Math.sign(dx)); };
 stage.addEventListener('pointerup', drop); stage.addEventListener('pointercancel', drop);
 
-function start() {
+async function start() {
   try {
-    init(); measure();
+    await init(); measure();
     // прогреваем все три сцены заранее, чтобы на прокрутке не было рывков
-    for (const s of [line, room, studio]) shoot(s, rtA, picked, 0);
+    for (const s of [line, room, studio]) { await pause(); shoot(s, rtA, picked, 0); }
     p = pT; render(0);
   } catch (err) { console.warn('3D недоступно', err); renderer = null; section.classList.add('no-gl'); measure(); }
   p = pT; describe(); requestAnimationFrame(frame);
@@ -410,4 +412,4 @@ function start() {
 addEventListener('scroll', read, { passive: true });
 addEventListener('resize', measure);
 if (!reduce && matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-Promise.all([document.fonts?.load('500 40px Onest', 'Аня'), document.fonts?.load('500 40px Onest', 'Vanta')]).catch(() => {}).then(() => setTimeout(() => (window.requestIdleCallback ?? (f => setTimeout(f, 300)))(start, { timeout: 2500 }), 500));
+inTurn(() => Promise.all([document.fonts?.load('500 40px Onest', 'Аня'), document.fonts?.load('500 40px Onest', 'Vanta')]).catch(() => {}).then(start));

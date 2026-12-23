@@ -44,7 +44,7 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 /* ---------- 01. Первый экран ---------- */
 .hero { position: relative; height: 440vh; }            /* 340vh ролик + 100vh стоит под наплывом */
 .hero__stage { position: sticky; top: 0; height: 100vh; min-height: 56rem; overflow: hidden; }
-.hero__media { position: absolute; inset: -1.5%; background: url("../assets/video/hero-poster-1920.jpg") 50% 30% / cover; will-change: transform; }
+.hero__media { position: absolute; inset: -1.5%; background: url("../assets/video/hero-poster-1920-v2.jpg") 50% 30% / cover; will-change: transform; }
 .hero__video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
 .hero__shade { position: absolute; inset: 0; background:
   linear-gradient(180deg, rgb(10 10 11 / .7), transparent 22%),

@@ -6,6 +6,11 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sgnPow = (v, p) => Math.sign(v) * Math.pow(Math.abs(v), p);
 
 // Поверхность по функции (u, v) -> точка. Нормали считаются аналитически, без швов.
+// Очередь тяжёлой подготовки: блоки собираются по одному, между шагами браузер успевает показать кадр.
+export const pause = () => new Promise(r => setTimeout(r, 24));
+let queue = window.vantaShown ?? Promise.resolve();
+export const inTurn = fn => (queue = queue.then(pause).then(fn));
+
 let detail = 1;                                             // плотность сетки: для отражений и общего плана хватает меньшей
 export function surface(fn, nu, nv, uvFn) {
   nu = Math.max(1, Math.round(nu * detail)); nv = Math.max(1, Math.round(nv * detail));
