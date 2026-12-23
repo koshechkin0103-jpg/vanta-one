@@ -162,7 +162,10 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 
 /* ---------- 05. Цвета ---------- */
 .colors { position: relative; z-index: 5; margin-top: -100vh; height: 760vh; }
-.colors__stage { position: sticky; top: 0; height: 100vh; min-height: 56rem; overflow: hidden; background: #050608; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.colors__stage { position: sticky; top: 0; height: 100vh; min-height: 56rem; overflow: hidden; background: var(--bg); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.colors { --ease-dark: #0a0a0b, rgb(10 10 11 / .987) 8%, rgb(10 10 11 / .93) 19%, rgb(10 10 11 / .8) 33%, rgb(10 10 11 / .58) 49%, rgb(10 10 11 / .34) 65%, rgb(10 10 11 / .14) 81%, rgb(10 10 11 / .035) 92%, rgb(10 10 11 / 0); }
+.colors::before { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(100% - 3px); height: 62vh; background: linear-gradient(to top, var(--ease-dark)); transform: scaleY(var(--veil, 0)); transform-origin: 50% 100%; pointer-events: none; }
+.colors__stage::before { content: ""; position: absolute; z-index: 1; inset: -2px 0 auto; height: 60vh; background: linear-gradient(to bottom, var(--ease-dark)); opacity: var(--seam, 1); pointer-events: none; }
 .colors__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .is-inside .colors__stage { cursor: grab; } .is-inside .colors__stage.is-drag { cursor: grabbing; }
 .colors button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }

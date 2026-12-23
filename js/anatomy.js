@@ -1,6 +1,6 @@
 // 04. «Что внутри»: наушники поворачиваются, оголовье уезжает, чаша раскладывается в ряд.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, studioEnvironment, surface, dome, canvasTexture, CUP, inTurn } from './headphones.js?v=6';
+import { createHeadphones, studioEnvironment, surface, dome, canvasTexture, CUP, inTurn } from './headphones.js?v=7';
 
 const section = document.querySelector('[data-anatomy]');
 const canvas = section.querySelector('[data-anatomy-gl]');
