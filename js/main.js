@@ -71,6 +71,22 @@
       .catch(function () { use(src); });
   }
 
+  /* ---------- 03. Манифест ---------- */
+  var manifest = document.querySelector('[data-manifest]');
+  function readNav() {
+    var r = manifest.getBoundingClientRect(), h = parseFloat(getComputedStyle(root).fontSize) * 12;
+    body.classList.toggle('is-nav-off', r.top < h && r.bottom > h);
+  }
+  var seen = new IntersectionObserver(function (list) {
+    list.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); seen.unobserve(e.target); }
+    });
+  }, { rootMargin: '0px 0px -22% 0px' });
+  document.querySelectorAll('[data-reveal]').forEach(function (el) { seen.observe(el); });
+  window.addEventListener('scroll', readNav, { passive: true });
+  window.addEventListener('resize', readNav);
+  readNav();
+
   window.addEventListener('scroll', readScroll, { passive: true });
   window.addEventListener('resize', measure);
   if (!reduce && window.matchMedia('(pointer: fine)').matches) {

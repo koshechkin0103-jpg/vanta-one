@@ -43,7 +43,7 @@ function readScroll() {
 function measure() {
   W = section.clientWidth; H = window.innerHeight; tall = W < 900 || H > W;
   top = section.getBoundingClientRect().top + window.scrollY;
-  seg = (section.offsetHeight - H * 1.5) / (beats.length - 1);
+  seg = (section.offsetHeight - H * 2.3) / (beats.length - 1);
   word.style.transform = 'none';
   const w = word.offsetWidth, h = word.offsetHeight, k = parseFloat(getComputedStyle(logo).fontSize) / parseFloat(getComputedStyle(word).fontSize);
   const ox = word.offsetLeft, oy = word.offsetTop;

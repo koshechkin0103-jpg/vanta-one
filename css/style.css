@@ -74,7 +74,7 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .js.is-ready .hero__colors.reveal { transition-delay: .84s; }
 
 /* ---------- 02. Скролл-сцена ---------- */
-.scene { --seg: 130vh; position: relative; z-index: 2; margin-top: -100vh; height: calc(100vh + 5 * var(--seg) + 50vh); }
+.scene { --seg: 130vh; position: relative; z-index: 2; margin-top: -100vh; height: calc(230vh + 5 * var(--seg)); }   /* экран + 30vh пауза + 100vh стоит под наплывом */
 .scene__stage { position: sticky; top: 0; height: 100vh; min-height: 56rem; overflow: hidden; background: var(--bg); }
 .scene__anchor { position: absolute; top: calc(var(--stage) * var(--seg)); }
 .scene__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
@@ -120,8 +120,30 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .btn i { width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--bg); display: grid; place-items: center; }
 .btn i::before { content: ""; width: .8rem; height: .8rem; border: solid var(--text); border-width: 0 2px 2px 0; transform: translateY(-.15rem) rotate(45deg); }
 
+/* ---------- 03. Манифест ---------- */
+.manifest { --line: rgb(242 241 238 / .13); position: relative; z-index: 3; margin-top: -100vh; display: grid; grid-template-columns: 1fr 1fr; align-items: start; background: var(--bg); border-top: 1px solid var(--line); }
+.manifest h2, .manifest h3 { margin: 0; font-weight: 500; }
+.manifest__left { position: sticky; top: 0; height: 100vh; min-height: 56rem; padding: 9.8rem 4rem 6.6rem var(--gutter); display: flex; flex-direction: column; align-items: flex-start; }
+.manifest__title { margin-left: -.4rem; font-size: 6.4rem; line-height: 1.02; letter-spacing: -.06em; }
+.manifest__text { width: 50rem; margin: auto 0; font-size: 1.9rem; line-height: 2.5rem; }
+.manifest__text p + p { margin-top: 2.4rem; }
+.manifest__right { border-left: 1px solid var(--line); }
+.reason { position: relative; height: 50vh; min-height: 38rem; padding: 8.6rem 4rem 6rem 5.2rem; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.reason + .reason { border-top: 1px solid var(--line); }
+.reason__title { position: relative; margin-left: -.4rem; font-size: 6.8rem; line-height: 1.02; letter-spacing: -.06em; }
+.reason__text { position: relative; width: 45rem; font-size: 1.8rem; line-height: 2.4rem; color: #a6a6aa; }
+.reason__img { position: absolute; right: -6rem; top: 0; width: auto; height: 100%; -webkit-mask: linear-gradient(#000 55%, transparent 92%); mask: linear-gradient(#000 55%, transparent 92%); }
+.pill { display: inline-flex; align-items: center; gap: 1rem; height: 4rem; padding: 0 .7rem 0 2.1rem; border: 1px solid rgb(242 241 238 / .2); border-radius: 99rem; background: #161618; font-size: 1.6rem; transition: opacity .6s ease, translate .9s var(--ease), border-color .4s; }
+.pill:hover { border-color: rgb(242 241 238 / .6); }
+.pill i { width: 2.6rem; height: 2.6rem; border-radius: 50%; background: linear-gradient(var(--bg) 0 0) 50% / 1rem 2px no-repeat, linear-gradient(var(--bg) 0 0) 50% / 2px 1rem no-repeat, var(--text); transition: rotate .5s var(--ease); }
+.pill:hover i { rotate: 90deg; }
+
+/* над манифестом в шапке остаются логотип и корзина: меню ложилось бы на текст */
+.header__nav, .header::after { transition: opacity .4s ease, visibility 0s; }
+.is-nav-off .header__nav, .is-nav-off .header::after { opacity: 0; visibility: hidden; transition-delay: 0s, .4s; }
+
 /* строки выезжают из-под маски, при уходе уезжают вверх */
-.line { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
+.line { display: block; overflow: hidden; padding: 0 .1em .14em; margin: 0 -.1em -.14em; }
 .line > span { display: block; transform: translateY(110%); transition: transform .8s var(--ease); }
 .line + .line > span { transition-delay: .07s; }
 .rise { opacity: 0; translate: 0 2.4rem; transition: opacity .6s ease, translate .9s var(--ease); }
@@ -148,6 +170,13 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
   .beat--cards .beat__title { left: var(--gutter); bottom: 5rem; }
   .card { width: calc(50vw - 2.6rem); height: 14rem; top: 13rem; right: auto; }
   .card--1 { left: var(--gutter); } .card--2 { right: var(--gutter); }
+  .manifest { grid-template-columns: 1fr; }
+  .manifest__left { position: static; height: auto; min-height: 0; padding: 12rem var(--gutter) 5rem; }
+  .manifest__title, .reason__title { font-size: 4.6rem; }
+  .manifest__text { width: auto; margin: 4rem 0; }
+  .manifest__right { border-left: 0; border-top: 1px solid var(--line); }
+  .reason { height: auto; min-height: 34rem; padding: 5rem var(--gutter); }
+  .reason__text { width: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
