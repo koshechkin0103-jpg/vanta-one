@@ -1,6 +1,6 @@
 // 04. «Что внутри»: наушники поворачиваются, оголовье уезжает, чаша раскладывается в ряд.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, studioEnvironment, surface, dome, canvasTexture, CUP } from './headphones.js?v=4';
+import { createHeadphones, studioEnvironment, surface, dome, canvasTexture, CUP } from './headphones.js?v=5';
 
 const section = document.querySelector('[data-anatomy]');
 const canvas = section.querySelector('[data-anatomy-gl]');
@@ -184,7 +184,7 @@ let W = 1, H = 1, top = 0, range = 1, enterT = 0, pT = 0, p = 0, enter = 0, tall
 function read() { enterT = clamp((scrollY - top + H) / H); pT = clamp((scrollY - top) / range); }
 function measure() {
   W = section.clientWidth; H = innerHeight; tall = W < 900 || H > W; rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  top = section.getBoundingClientRect().top + scrollY; range = section.offsetHeight - H;
+  top = section.getBoundingClientRect().top + scrollY; range = section.offsetHeight - 2 * H;   // последний экран стоит под наплывом цветов
   if (renderer) { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); }
   read();
 }
@@ -223,7 +223,8 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.1, (now - last) / 1000); last = now;
-  if (scrollY < top - H - 50 || scrollY > top + section.offsetHeight) { p = pT; enter = enterT; return; }
+  const covered = scrollY >= top + range + H; section.style.visibility = covered ? 'hidden' : '';
+  if (scrollY < top - H - 50 || covered) { p = pT; enter = enterT; return; }
   const k = reduce ? 1 : 1 - Math.exp(-dt * 8);
   p += (pT - p) * k; enter += (enterT - enter) * k;
   mouse.cx += (mouse.x - mouse.cx) * (1 - Math.exp(-dt * 4)); mouse.cy += (mouse.y - mouse.cy) * (1 - Math.exp(-dt * 4));

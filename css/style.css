@@ -145,7 +145,7 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .is-nav-off .header__nav, .is-nav-off .header::after { opacity: 0; visibility: hidden; transition-delay: 0s, .4s; }
 
 /* ---------- 04. Что внутри ---------- */
-.anatomy { position: relative; z-index: 4; margin-top: -100vh; height: 420vh; }
+.anatomy { position: relative; z-index: 4; margin-top: -100vh; height: 520vh; }
 .anatomy__stage { position: sticky; top: 0; height: 100vh; min-height: 56rem; overflow: hidden; background: var(--bg); border-top: 1px solid rgb(242 241 238 / .13); }
 .anatomy__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .anatomy__title { position: absolute; left: calc(var(--gutter) - .4rem); top: 13rem; margin: 0; font-weight: 500; font-size: 7.4rem; line-height: 1; letter-spacing: -.06em; }
@@ -159,6 +159,69 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .part--top::before { top: 0; transform-origin: 0 100%; } .part--top::after { top: calc(var(--len, 0px) - .45rem); }
 .part--bottom::before { bottom: 0; transform-origin: 0 0; } .part--bottom::after { bottom: calc(var(--len, 0px) - .45rem); }
 .part.is-on::before { transform: none; }
+
+/* ---------- 05. Цвета ---------- */
+.colors { position: relative; z-index: 5; margin-top: -100vh; height: 760vh; }
+.colors__stage { position: sticky; top: 0; height: 100vh; min-height: 56rem; overflow: hidden; background: #050608; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.colors__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.is-inside .colors__stage { cursor: grab; } .is-inside .colors__stage.is-drag { cursor: grabbing; }
+.colors button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
+.colors button:focus-visible, .colors input:focus-visible { outline: 1px solid var(--text); outline-offset: .5rem; }
+.colors h2, .colors h3 { margin: 0; font-weight: 500; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* затемнение под шапкой, чтобы меню читалось поверх света */
+.colors__stage::after { content: ""; position: absolute; inset: 0 0 auto; height: 17rem; background: linear-gradient(rgb(5 6 8 / .8), rgb(5 6 8 / .45) 45%, transparent); pointer-events: none; }
+.cpanel::before { content: ""; position: absolute; inset: auto 0 0; height: 24rem; background: linear-gradient(transparent, rgb(5 6 8 / .8)); opacity: 0; transition: opacity .6s; }
+.cpanel.is-in::before { opacity: 1; }
+.cpanel { z-index: 1; }
+.cpanel:not(.is-in) .rise { transition: opacity .25s, translate .25s; }
+.cpanel { position: absolute; inset: 0; text-align: center; pointer-events: none; visibility: hidden; transition: visibility 0s .6s; }
+.cpanel.is-in { visibility: visible; transition-delay: 0s; }
+.cpanel.is-in :is(button, input, a) { pointer-events: auto; }
+.colors__title { position: absolute; inset: 13rem 0 auto; font-size: 7.4rem; line-height: 1; letter-spacing: -.06em; }
+.colors__sub { position: absolute; inset: auto 0 4.4rem; font-size: 1.8rem; line-height: 2.4rem; color: #b9b9bd; }
+.picks { position: absolute; inset: 23rem 50% 9.6rem; width: min(150vh, 96.8vw); translate: -50% 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.pick { display: flex; align-items: flex-end; justify-content: center; padding: 0 0 .6rem; border: 0; background: none; border-radius: 2rem; }
+.colors .pick:focus-visible { outline-offset: -.6rem; }
+.pick span { display: inline-flex; align-items: center; height: 4.2rem; padding: 0 2rem; border: 1px solid rgb(242 241 238 / .28); border-radius: 99rem; background: rgb(8 9 12 / .55); font-size: 1.7rem; transition: background .4s, color .4s, border-color .4s; }
+.pick:hover span, .pick:focus-visible span { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+.colors__name { position: absolute; left: calc(var(--gutter) - .5rem); bottom: 3.4rem; font-size: 11rem; line-height: 1; letter-spacing: -.07em; text-align: left; }
+.colors__hint { position: absolute; inset: auto 0 4.8rem; font-size: 1.6rem; line-height: 2.2rem; color: #b9b9bd; }
+.colors__hint::before { content: ""; display: block; width: 1px; height: 4.6rem; margin: 0 auto 1.4rem; background: linear-gradient(var(--text) 0 0) 0 0 / 1px 50% no-repeat rgb(242 241 238 / .25); animation: hint 2.2s var(--ease) infinite; }
+@keyframes hint { from { background-position: 0 -200%; } to { background-position: 0 300%; } }
+
+.engrave { position: absolute; inset: auto 0 4.4rem; display: flex; flex-direction: column; align-items: center; gap: 1.4rem; }
+.engrave label { font-size: 2.1rem; line-height: 2.7rem; }
+.engrave__field { display: flex; align-items: center; gap: .6rem; width: 38rem; max-width: calc(100vw - 4rem); height: 5.6rem; padding: 0 .7rem 0 2.4rem; border: 1px solid rgb(242 241 238 / .4); border-radius: 99rem; background: rgb(8 9 12 / .7); transition: border-color .4s; }
+.engrave__field:focus-within { border-color: var(--text); }
+.engrave input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: 1.9rem; letter-spacing: -.02em; user-select: text; -webkit-user-select: text; }
+.colors .engrave input:focus-visible { outline: 0; }
+.engrave input::placeholder { color: #a6a6aa; opacity: 1; }
+.engrave button { height: 4.2rem; padding: 0 2rem; border: 0; border-radius: 99rem; background: var(--text); color: var(--bg); font-size: 1.6rem; }
+.engrave p { font-size: 1.6rem; line-height: 2.2rem; color: #b9b9bd; }
+
+.buy { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 4.4rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; text-align: left; }
+.buy__name { font-size: 6.4rem; line-height: 1; letter-spacing: -.06em; margin-left: -.4rem !important; }
+.buy__sum { margin-top: 1.2rem; font-size: 1.8rem; line-height: 2.4rem; color: #b9b9bd; }
+.buy__switch { display: flex; align-items: center; gap: 1.4rem; font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.buy__switch span { min-width: 4.8rem; text-align: center; }
+.buy__switch button { width: 5.2rem; height: 5.2rem; border: 1px solid rgb(242 241 238 / .4); border-radius: 50%; background: rgb(8 9 12 / .5); display: grid; place-items: center; transition: background .4s, border-color .4s; }
+.buy__switch button:hover { border-color: var(--text); background: rgb(242 241 238 / .12); }
+.buy__switch button::before { content: ""; width: .9rem; height: .9rem; border: solid currentColor; border-width: 0 0 2px 2px; transform: translateX(.2rem) rotate(45deg); }
+.buy__switch [data-next]::before { transform: translateX(-.2rem) rotate(-135deg); }
+.buy__order { justify-self: end; display: flex; align-items: center; gap: 2.4rem; }
+.buy__price { font-size: 3.4rem; line-height: 1.2; letter-spacing: -.04em; white-space: nowrap; }
+.btn--buy { height: 5.6rem; padding: 0 3rem; background: var(--text); color: var(--bg) !important; }
+.btn--buy:hover { background: #fff; } .btn--buy.is-done { background: var(--accent); border-color: var(--accent); }
+
+.swatches { position: absolute; right: var(--gutter); top: 50%; translate: 0 -50%; display: grid; gap: .4rem; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+.is-inside .swatches { opacity: 1; visibility: visible; transition-delay: 0s; }
+.swatches button { width: 4.4rem; height: 4.4rem; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; }
+.swatches i { width: 2.2rem; height: 2.2rem; border-radius: 50%; box-shadow: 0 0 0 1px rgb(242 241 238 / .35); transition: box-shadow .4s; }
+.swatches [aria-pressed="true"] i { box-shadow: 0 0 0 .4rem #08090c, 0 0 0 calc(.4rem + 1.5px) var(--text); }
+.no-gl.colors { height: 200vh; } .no-gl .picks, .no-gl .colors__sub { display: none; }
 
 /* строки выезжают из-под маски, при уходе уезжают вверх */
 .line { display: block; overflow: hidden; padding: 0 .1em .14em; margin: 0 -.1em -.14em; }
@@ -198,10 +261,18 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
   .anatomy__title { font-size: 4.6rem; }
   .anatomy__lead { left: var(--gutter); right: var(--gutter); top: 19rem; width: auto; }
   .anatomy__parts { position: absolute; inset: auto var(--gutter) 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.6rem; }
+  .colors__title { font-size: 5rem; }
+  .colors__sub { padding: 0 var(--gutter); }
+  .picks { width: 100%; }
+  .pick span { padding: 0 1.3rem; font-size: 1.6rem; }
+  .colors__name { font-size: 6rem; bottom: 13rem; }
+  .buy { grid-template-columns: 1fr auto; gap: 2.4rem 1rem; } .buy__name { font-size: 4.6rem; }
+  .buy__order { grid-column: 1 / -1; justify-self: stretch; justify-content: space-between; }
   .part { position: static; padding: 0; white-space: normal; } .part::before, .part::after { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero { height: 200vh; }
   .js * { transition: none !important; }
+  .colors__hint::before { animation: none; }
 }

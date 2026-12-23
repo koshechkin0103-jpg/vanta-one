@@ -11,7 +11,7 @@
 <link rel="preload" href="assets/fonts/onest-500-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/video/hero-poster-1920.jpg" as="image">
 <link rel="modulepreload" href="js/vendor/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 
@@ -51,7 +51,7 @@
         <p class="hero__text">Две батареи по&nbsp;60 часов: пока одна играет, вторая заряжается в&nbsp;док-станции. Работают с&nbsp;телефоном, ноутбуком и&nbsp;компьютером.</p>
       </div>
 
-      <p class="hero__colors reveal"><span class="hero__label">(Цвета)</span><span>Обсидиан, Лёд, Графит</span></p>
+      <p class="hero__colors reveal"><span class="hero__label">(Цвета)</span><span>Обсидиан, Сталь, Лёд</span></p>
     </div>
   </section>
 
@@ -156,10 +156,51 @@
       </ul>
     </div>
   </section>
+  <!-- 05. Цвета: выбор пары, облёт, гравировка, итог -->
+  <section class="colors" id="colors" data-colors>
+    <div class="colors__stage">
+      <canvas class="colors__gl" data-colors-gl aria-hidden="true"></canvas>
+      <div class="sr">
+        <div data-product="obsidian"><h3>Обсидиан</h3><ul><li><b>Не&nbsp;привлекают внимания</b> <span>Тёмный металл почти не&nbsp;бликует: в&nbsp;метро и&nbsp;в&nbsp;офисе на&nbsp;наушники не&nbsp;оборачиваются.</span></li><li><b>К&nbsp;чёрной куртке</b> <span>И&nbsp;к&nbsp;тёмному пальто: корпус теряется на&nbsp;одежде, видно только блик на&nbsp;кромке.</span></li><li><b>Через год как&nbsp;новые</b> <span>На&nbsp;чёрных амбушюрах не&nbsp;видно следов от&nbsp;волос и&nbsp;косметики.</span></li></ul></div>
+        <div data-product="steel"><h3>Сталь</h3><ul><li><b>Металл как&nbsp;он&nbsp;есть</b> <span>Шлифованная сталь без&nbsp;краски. Видно, из&nbsp;чего сделаны наушники.</span></li><li><b>К&nbsp;часам и&nbsp;кольцам</b> <span>И&nbsp;к&nbsp;любой одежде: цвет металла ни&nbsp;с&nbsp;чем не&nbsp;спорит.</span></li><li><b>Скалываться нечему</b> <span>Краски нет, а&nbsp;мелкие царапины со&nbsp;временем теряются в&nbsp;шлифовке.</span></li></ul></div>
+        <div data-product="ice"><h3>Лёд</h3><ul><li><b>Их&nbsp;заметят первыми</b> <span>Белый матовый корпус и&nbsp;светлые амбушюры видно издалека.</span></li><li><b>К&nbsp;тёмной одежде</b> <span>На&nbsp;чёрном и&nbsp;сером они&nbsp;становятся главной деталью образа.</span></li><li><b>Попросят ухода</b> <span>Светлые амбушюры пачкаются быстрее, зато их&nbsp;легко протереть влажной салфеткой.</span></li></ul></div>
+      </div>
+
+      <div class="cpanel" data-panel="line">
+        <h2 class="colors__title"><span class="line"><span>Какие ваши?</span></span></h2>
+        <div class="picks"><button class="pick" type="button" data-pick><span class="rise">Обсидиан</span></button><button class="pick" type="button" data-pick><span class="rise">Сталь</span></button><button class="pick" type="button" data-pick><span class="rise">Лёд</span></button></div>
+        <p class="colors__sub rise">Звук и&nbsp;цена одинаковые. Выбирайте по&nbsp;тому, с&nbsp;чем будете носить.</p>
+      </div>
+
+      <div class="cpanel" data-panel="room">
+        <p class="colors__name"><span class="line"><span data-color-name>Сталь</span></span></p>
+        <p class="colors__hint rise">Листайте, чтобы рассмотреть</p>
+      </div>
+
+      <div class="cpanel" data-panel="name">
+        <form class="engrave rise" data-name-form>
+          <label for="engrave-name">Подпишите свои</label>
+          <div class="engrave__field"><input id="engrave-name" data-name type="text" maxlength="16" placeholder="Ваше имя" autocomplete="off" spellcheck="false" aria-describedby="engrave-note"><button type="submit">Готово</button></div>
+          <p id="engrave-note">Имя выгравируем на&nbsp;чаше, до&nbsp;16&nbsp;знаков</p>
+        </form>
+      </div>
+
+      <div class="cpanel" data-panel="final">
+        <div class="buy">
+          <div aria-live="polite"><h3 class="buy__name"><span class="line"><span data-color-name>Сталь</span></span></h3><p class="buy__sum rise" data-summary>Без гравировки</p></div>
+          <div class="buy__switch rise"><button type="button" data-prev aria-label="Предыдущий цвет"></button><span data-count>2 / 3</span><button type="button" data-next aria-label="Следующий цвет"></button></div>
+          <div class="buy__order rise"><p class="buy__price">14&nbsp;990&nbsp;₽</p><button class="btn btn--buy" type="button" data-add>В корзину</button></div>
+        </div>
+      </div>
+
+      <div class="swatches" data-swatches role="group" aria-label="Цвет наушников"><button type="button" data-swatch aria-label="Обсидиан" title="Обсидиан" aria-pressed="false"><i style="background:#2b2b2e"></i></button><button type="button" data-swatch aria-label="Сталь" title="Сталь" aria-pressed="false"><i style="background:#a9a9a6"></i></button><button type="button" data-swatch aria-label="Лёд" title="Лёд" aria-pressed="false"><i style="background:#f3f3f0"></i></button></div>
+    </div>
+  </section>
 </main>
 
-<script src="js/main.js?v=4" defer></script>
-<script type="module" src="js/scene.js?v=4"></script>
-<script type="module" src="js/anatomy.js?v=4"></script>
+<script src="js/main.js?v=5" defer></script>
+<script type="module" src="js/scene.js?v=5"></script>
+<script type="module" src="js/anatomy.js?v=5"></script>
+<script type="module" src="js/colors.js?v=5"></script>
 </body>
 </html>

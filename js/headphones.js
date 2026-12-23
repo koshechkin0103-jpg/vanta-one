@@ -6,7 +6,9 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sgnPow = (v, p) => Math.sign(v) * Math.pow(Math.abs(v), p);
 
 // Поверхность по функции (u, v) -> точка. Нормали считаются аналитически, без швов.
+let detail = 1;                                             // плотность сетки: для отражений и общего плана хватает меньшей
 export function surface(fn, nu, nv, uvFn) {
+  nu = Math.max(1, Math.round(nu * detail)); nv = Math.max(1, Math.round(nv * detail));
   const pos = [], nor = [], uv = [], idx = [];
   const p = V(), a = V(), b = V(), c = V(), d = V(), e = 1e-3;
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
@@ -91,17 +93,28 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 export const FINISHES = {
   steel:    { metal: '#bdbcb8', chrome: '#d9d8d5', soft: '#1b1b1d' },
-  ice:      { metal: '#f0efeb', chrome: '#f4f3f0', soft: '#b9b8b4' },
-  obsidian: { metal: '#2b2b2e', chrome: '#4a4a4e', soft: '#111113' },
-  graphite: { metal: '#6b6b70', chrome: '#8d8d92', soft: '#1a1a1c' }
+  ice:      { metal: '#f3f3f0', chrome: '#f4f3f0', soft: '#d2d1cc', metalness: .12, roughness: .46 },
+  obsidian: { metal: '#2b2b2e', chrome: '#4a4a4e', soft: '#111113' }
 };
 
-export function createHeadphones(finish = 'steel') {
+// Перекраска: материалы находим по имени, поэтому работает и для копий модели.
+export function applyFinish(root, name) {
+  const k = FINISHES[name]; if (!k) return;
+  root.traverse(o => {
+    const m = o.material; if (!m || !k[m.name]) return;
+    m.color.set(k[m.name]);
+    if (m.name === 'metal') { m.metalness = k.metalness ?? 1; m.roughness = k.roughness ?? .4; }
+  });
+}
+
+export function createHeadphones(finish = 'steel', quality = 1) {
+  detail = quality;
   const f = FINISHES[finish], br = brushed(), lt = leather();
   const metal = new THREE.MeshPhysicalMaterial({ color: f.metal, metalness: 1, roughness: .4, map: br, bumpMap: br, bumpScale: .16 });
   const chrome = new THREE.MeshStandardMaterial({ color: f.chrome, metalness: 1, roughness: .13 });
   const soft = new THREE.MeshPhysicalMaterial({ color: f.soft, metalness: 0, roughness: .58, bumpMap: lt, bumpScale: .5, sheen: .35, sheenRoughness: .5, sheenColor: new THREE.Color('#77777c') });
   const dark = new THREE.MeshStandardMaterial({ color: '#0b0b0c', roughness: .95 });
+  metal.name = 'metal'; chrome.name = 'chrome'; soft.name = 'soft';
 
   const root = new THREE.Group();
   const add = (parent, g, m) => { const x = new THREE.Mesh(g, m); parent.add(x); return x; };
@@ -166,10 +179,7 @@ export function createHeadphones(finish = 'steel') {
   root.add(side);
   const mirror = side.clone(); mirror.name = 'left'; mirror.scale.x = -1; root.add(mirror);
 
-  root.userData.setFinish = name => {
-    const k = FINISHES[name]; if (!k) return;
-    metal.color.set(k.metal); chrome.color.set(k.chrome); soft.color.set(k.soft);
-  };
+  applyFinish(root, finish); detail = 1;
   return root;
 }
 
