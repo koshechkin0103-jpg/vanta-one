@@ -9,7 +9,6 @@
 
   /* ---------- 01. Первый экран ---------- */
   var hero = document.querySelector('[data-hero]');
-  var media = hero.querySelector('[data-hero-media]');
   var video = hero.querySelector('[data-hero-video]');
   var title = hero.querySelector('[data-hero-title]');
   var logo = document.querySelector('.header__logo');
@@ -22,7 +21,6 @@
   var SMOOTH = 7;          // чем меньше, тем плавнее догоняет скролл
 
   var target = 0, current = 0, range = 1, dock = { x: 0, y: 0, s: 1 };
-  var mouse = { x: 0, y: 0, cx: 0, cy: 0 };
 
   function measure() {
     // последние 100vh герой стоит на месте: на него наплывает следующий блок
@@ -44,7 +42,6 @@
     var k = ease(clamp(current / DOCK_AT, 0, 1));
     title.style.transform = 'translate3d(' + dock.x * k + 'px,' + dock.y * k + 'px,0) scale(' + (1 + (dock.s - 1) * k) + ')';
     body.classList.toggle('is-docked', k >= 1);
-    media.style.transform = 'translate3d(' + mouse.cx * -8 + 'px,' + mouse.cy * -5 + 'px,0)';
     if (video.readyState >= 2 && !video.seeking) {
       var t = clamp(current / VIDEO_END, 0, 1) * (video.duration - .06);
       if (Math.abs(video.currentTime - t) > .008) video.currentTime = t;
@@ -57,8 +54,6 @@
     last = now;
     current += (target - current) * (1 - Math.exp(-dt * SMOOTH));
     if (Math.abs(target - current) < .0004) current = target;
-    mouse.cx += (mouse.x - mouse.cx) * (1 - Math.exp(-dt * 4));
-    mouse.cy += (mouse.y - mouse.cy) * (1 - Math.exp(-dt * 4));
     render();
     requestAnimationFrame(frame);
   }
@@ -126,12 +121,6 @@
   window.addEventListener('scroll', readScroll, { passive: true });
   var seenW = window.innerWidth;
   window.addEventListener('resize', function () { if (touch && window.innerWidth === seenW) return; seenW = window.innerWidth; measure(); });
-  if (!reduce && window.matchMedia('(pointer: fine)').matches) {
-    window.addEventListener('pointermove', function (e) {
-      mouse.x = e.clientX / window.innerWidth * 2 - 1;
-      mouse.y = e.clientY / window.innerHeight * 2 - 1;
-    }, { passive: true });
-  }
 
   /* ---------- Плавный переход по ссылкам внутри страницы ---------- */
   var glide = 0;
