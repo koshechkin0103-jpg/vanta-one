@@ -11,7 +11,7 @@
 <link rel="preload" href="assets/fonts/onest-500-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/video/hero-poster-1920-v2.jpg" as="image">
 <link rel="modulepreload" href="js/vendor/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 
@@ -280,12 +280,84 @@
       <p class="hush__note">Звуковая имитация</p>
     </div>
   </section>
+
+  <div class="tail">
+  <!-- 08. Вопросы -->
+  <section class="faq" id="faq">
+    <h2 class="faq__title" data-reveal><span class="line"><span>Вопросы</span></span></h2>
+    <ul class="faq__list">
+      <li class="ask is-open">
+        <h3 class="ask__q"><button type="button" data-ask aria-expanded="true" aria-controls="ask-1"><span>Что делать, если батарея села посреди дня?</span><i aria-hidden="true"></i></button></h3>
+        <div class="ask__body" id="ask-1"><div><p>Снять магнитную крышку и поставить вторую батарею. Инструменты не&nbsp;нужны. Севшая зарядится в&nbsp;док-станции за&nbsp;1,5&nbsp;часа.</p></div></div>
+      </li>
+      <li class="ask">
+        <h3 class="ask__q"><button type="button" data-ask aria-expanded="false" aria-controls="ask-2"><span>Подойдут для&nbsp;игр и&nbsp;видео?</span><i aria-hidden="true"></i></button></h3>
+        <div class="ask__body" id="ask-2"><div><p>Да. Для&nbsp;компьютера есть радиоканал 2,4&nbsp;ГГц через док-станцию: звук не&nbsp;отстаёт от&nbsp;картинки. Для&nbsp;телефона&nbsp;— Bluetooth&nbsp;5.4.</p></div></div>
+      </li>
+      <li class="ask">
+        <h3 class="ask__q"><button type="button" data-ask aria-expanded="false" aria-controls="ask-3"><span>Шумоподавление уберёт вообще все звуки?</span><i aria-hidden="true"></i></button></h3>
+        <div class="ask__body" id="ask-3"><div><p>Нет. Лучше всего оно справляется с&nbsp;ровным гулом: метро, самолётом, кондиционером. Голоса рядом и&nbsp;резкие звуки станут тише, но&nbsp;совсем не&nbsp;исчезнут.</p></div></div>
+      </li>
+      <li class="ask">
+        <h3 class="ask__q"><button type="button" data-ask aria-expanded="false" aria-controls="ask-4"><span>Можно говорить по&nbsp;телефону без&nbsp;съёмного микрофона?</span><i aria-hidden="true"></i></button></h3>
+        <div class="ask__body" id="ask-4"><div><p>Можно, для&nbsp;этого есть встроенный. Съёмный понадобится, когда важно качество голоса: на&nbsp;стриме, в&nbsp;подкасте или&nbsp;на&nbsp;долгом созвоне.</p></div></div>
+      </li>
+      <li class="ask">
+        <h3 class="ask__q"><button type="button" data-ask aria-expanded="false" aria-controls="ask-5"><span>Как добавить гравировку?</span><i aria-hidden="true"></i></button></h3>
+        <div class="ask__body" id="ask-5"><div><p>Впишите имя в&nbsp;блоке выбора цвета, до&nbsp;16&nbsp;знаков. Его сразу видно на&nbsp;чаше. Цена от&nbsp;этого не&nbsp;меняется.</p></div></div>
+      </li>
+      <li class="ask">
+        <h3 class="ask__q"><button type="button" data-ask aria-expanded="false" aria-controls="ask-6"><span>Когда отправите предзаказ?</span><i aria-hidden="true"></i></button></h3>
+        <div class="ask__body" id="ask-6"><div><p>Отправка начнётся 1&nbsp;марта. В&nbsp;коробке будет всё сразу: две батареи, док-станция, микрофон, кабели, подставка и&nbsp;чехол.</p></div></div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 09. Заказ: показывает пару, выбранную в блоке цветов -->
+  <section class="order" id="order" data-order>
+    <div class="order__pics" aria-hidden="true">
+      <img data-order-pic="trio" data-src="assets/img/order-trio.webp" width="1500" height="1200" alt="">
+      <img data-order-pic="obsidian" data-src="assets/img/order-obsidian.webp" width="1200" height="1200" alt="">
+      <img data-order-pic="steel" data-src="assets/img/order-steel.webp" width="1200" height="1200" alt="">
+      <img data-order-pic="ice" data-src="assets/img/order-ice.webp" width="1200" height="1200" alt="">
+    </div>
+    <h2 class="order__title" data-reveal><span class="line"><span>120&nbsp;часов музыки.</span></span><span class="line"><span>Розетка подождёт.</span></span></h2>
+    <div class="order__info" data-reveal>
+      <p class="order__color rise" data-order-color>Обсидиан, Сталь или Лёд</p>
+      <p class="order__note rise" data-order-engraving>Цвет можно выбрать сейчас</p>
+      <p class="order__price rise">14&nbsp;990&nbsp;₽</p>
+      <div class="order__buttons rise"><button class="btn btn--buy" type="button" data-order-open>Оформить предзаказ</button><a class="btn" href="#colors" data-order-change>Выбрать цвет</a></div>
+    </div>
+  </section>
+
+  <!-- 10. Футер -->
+  <footer class="footer">
+    <div class="footer__top">
+      <p class="footer__about">Беспроводные наушники со&nbsp;сменными батареями</p>
+      <ul class="footer__col footer__col--1"><li><a href="#sound">Звук</a></li><li><a href="#comfort">Комфорт</a></li><li><a href="#colors">Цвета</a></li></ul>
+      <ul class="footer__col footer__col--2"><li><a href="#specs">Характеристики</a></li><li><a href="#listen">Послушать разницу</a></li><li><a href="#faq">Вопросы</a></li></ul>
+      <a class="footer__up" href="#top">Наверх</a>
+    </div>
+    <div class="footer__bottom"><span>© 2026 Vanta</span><span>Концепт-проект для портфолио</span></div>
+    <p class="footer__word" aria-hidden="true">Vanta®</p>
+  </footer>
+  </div>
+
+  <dialog class="deal" data-order-dialog aria-labelledby="deal-title">
+    <form method="dialog">
+      <h2 id="deal-title">Ваш предзаказ</h2>
+      <dl><div><dt>Цвет</dt><dd data-order-dealcolor></dd></div><div><dt>Гравировка</dt><dd data-order-dealname></dd></div><div><dt>Цена</dt><dd>14&nbsp;990&nbsp;₽</dd></div></dl>
+      <p>Vanta One&nbsp;— концепт для&nbsp;портфолио. Купить эти наушники нельзя, поэтому оплаты и&nbsp;формы здесь нет.</p>
+      <button class="btn btn--buy" autofocus>Понятно</button>
+    </form>
+  </dialog>
 </main>
 
-<script src="js/main.js?v=9" defer></script>
-<script type="module" src="js/scene.js?v=9"></script>
-<script type="module" src="js/anatomy.js?v=9"></script>
-<script type="module" src="js/colors.js?v=9"></script>
-<script type="module" src="js/hush.js?v=10"></script>
+<script src="js/main.js?v=11" defer></script>
+<script src="js/order.js?v=11" defer></script>
+<script type="module" src="js/scene.js?v=11"></script>
+<script type="module" src="js/anatomy.js?v=11"></script>
+<script type="module" src="js/colors.js?v=11"></script>
+<script type="module" src="js/hush.js?v=11"></script>
 </body>
 </html>

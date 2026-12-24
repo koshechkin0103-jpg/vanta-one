@@ -1,6 +1,6 @@
 // 05. Цвета: три пары на сцене → платформа метро → облёт с фразами → гравировка → итог.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP, inTurn, pause } from './headphones.js?v=9';
+import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP, inTurn, pause } from './headphones.js?v=11';
 
 const section = document.querySelector('[data-colors]');
 const stage = section.querySelector('.colors__stage');
@@ -407,15 +407,21 @@ function frame(now) {
 /* ---------- Действия ---------- */
 const out = { name: section.querySelectorAll('[data-color-name]'), count: section.querySelector('[data-count]'), sum: section.querySelector('[data-summary]') };
 const cartBtn = section.querySelector('[data-add]'), cartLink = document.querySelector('.header__cart');
+// экран заказа внизу страницы показывает ту же пару
+function announce() {
+  window.vantaPick = { chosen, key: PRODUCTS[picked].key, color: PRODUCTS[picked].name, engraving: name };
+  document.dispatchEvent(new CustomEvent('vanta:pick', { detail: window.vantaPick }));
+}
 function describe() {
   const n = PRODUCTS[picked].name;
   out.name.forEach(el => { el.textContent = n; }); out.count.textContent = `${picked + 1} / ${PRODUCTS.length}`;
   out.sum.textContent = name ? `С гравировкой «${name}»` : 'Без гравировки';
   swatches.forEach((b, i) => b.setAttribute('aria-pressed', i === picked)); cartBtn.textContent = 'В корзину'; cartBtn.classList.remove('is-done');
+  announce();
 }
 function choose(i, dir, auto) {
   if (!auto) chosen = true;
-  i = wrap(i); if (i === picked) return;
+  i = wrap(i); if (i === picked) { if (!auto) announce(); return; }
   if (renderer && p > .9) wipe = { from: picked, to: i, dir: dir || Math.sign(i - picked), t: 0, e: 0 };
   picked = i; describe();
 }
@@ -437,7 +443,7 @@ section.querySelector('[data-prev]').addEventListener('click', () => choose(pick
 section.querySelector('[data-next]').addEventListener('click', () => choose(picked + 1, 1));
 nameInput.addEventListener('input', () => { const v = nameInput.value.replace(/[^\p{L}\p{N} .&'’-]/gu, ''); if (v !== nameInput.value) nameInput.value = v; setName(v.trim()); });
 section.querySelector('[data-name-form]').addEventListener('submit', e => { e.preventDefault(); nameInput.blur(); setTimeout(() => goTo(T.end, 1300)); });
-cartBtn.addEventListener('click', () => { chosen = true; cartBtn.textContent = 'В корзине'; cartBtn.classList.add('is-done'); cartLink.textContent = 'Корзина (1)'; });
+cartBtn.addEventListener('click', () => { chosen = true; cartBtn.textContent = 'В корзине'; cartBtn.classList.add('is-done'); cartLink.textContent = 'Корзина (1)'; announce(); });
 
 // перетаскивание: наушники чуть поворачиваются за рукой, дальше порога меняется цвет
 let drag = null;

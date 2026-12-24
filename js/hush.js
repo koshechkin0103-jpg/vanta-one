@@ -8,7 +8,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = m
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-const FILES = { music: ['assets/audio/music.mp3?v=9', 48], metro: ['assets/audio/metro.mp3?v=9', 36] };   // длина петли, с
+const FILES = { music: ['assets/audio/music.mp3', 48], metro: ['assets/audio/metro.mp3', 36] };   // длина петли, с
 const PAD = .25;                                            // запас по краям файла: петля крутится внутри него
 const QUIET = Math.pow(10, -35 / 20);                       // −35 дБ
 const TEXT = {
@@ -144,7 +144,7 @@ function draw(now) {
   musicLine(cx, cy); g.restore();
 }
 img.onload = () => { ready = true; };
-new IntersectionObserver(([e]) => { if (e.isIntersecting && !img.src) img.src = 'assets/img/hush.webp?v=9'; }, { rootMargin: '900px 0px' }).observe(section);
+new IntersectionObserver(([e]) => { if (e.isIntersecting && !img.src) img.src = 'assets/img/hush.webp'; }, { rootMargin: '900px 0px' }).observe(section);
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) { measure(); if (!raf) raf = requestAnimationFrame(draw); } }).observe(section);
 new IntersectionObserver(([e]) => { if (!e.isIntersecting) stop(); }, { threshold: .3 }).observe(section);     // пролистали — звук затих
 new ResizeObserver(measure).observe(section); document.fonts?.ready.then(measure);

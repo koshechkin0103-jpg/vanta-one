@@ -284,7 +284,62 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .hush__stop:hover { color: var(--text) !important; }
 .hush__note { position: absolute; right: 0; bottom: 1.2rem; font-size: 1.5rem; line-height: 2rem; color: #a6a6aa; }
 
+@media (min-width: 900px) and (max-height: 700px) { .order .order__pics { width: 74rem; height: 74rem; right: 5rem; } }
 @media (min-width: 900px) and (max-height: 700px) { .hush__phones { top: 20.4rem; width: 48rem; height: 43.6rem; } }
+
+/* ---------- 08–10. Вопросы, заказ, футер ---------- */
+.tail { position: relative; z-index: 6; background: var(--bg); }
+.tail::before { content: ""; display: block; position: sticky; z-index: 3; top: 0; height: 15rem; margin-bottom: -15rem; background: linear-gradient(var(--bg) 62%, rgb(10 10 11 / 0)); pointer-events: none; }   /* текст гаснет, не доходя до меню */
+.tail h2, .tail h3 { margin: 0; font-weight: 500; }
+.tail button, .deal button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
+.tail :is(button, .btn):focus-visible, .deal button:focus-visible { outline: 1px solid var(--text); outline-offset: .5rem; }
+
+.faq { padding: 15.6rem var(--gutter) 16rem; }
+.faq__title { margin-left: -.4rem !important; font-size: 7.4rem; line-height: 1; letter-spacing: -.06em; }
+.faq__list { margin-top: 5.6rem; border-bottom: 1px solid rgb(242 241 238 / .16); }
+.ask { display: grid; grid-template-columns: calc(var(--col-2) - var(--gutter)) 1fr; border-top: 1px solid rgb(242 241 238 / .16); }
+.ask__q { grid-area: 1 / 1 / 2 / 3; font-size: 2.8rem; line-height: 3.4rem; letter-spacing: -.045em; }
+.ask__q button { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; padding: 2.6rem 0 2.7rem; border: 0; background: none; text-align: left; }
+.ask__q span { width: calc(var(--col-2) - var(--gutter) - 6rem); transition: translate .6s var(--ease); }
+.ask__q button:hover span { translate: .8rem 0; }
+.ask__q i { flex: none; position: relative; width: 3.4rem; height: 3.4rem; transition: rotate .6s var(--ease); }
+.ask__q i::before, .ask__q i::after { content: ""; position: absolute; left: .7rem; top: calc(50% - 1px); width: 2rem; height: 2px; background: currentColor; }
+.ask__q i::after { rotate: 90deg; transition: rotate .6s var(--ease); }
+.is-open > .ask__q i { rotate: 180deg; } .is-open > .ask__q i::after { rotate: 0deg; }
+.ask__body { grid-area: 1 / 2; display: grid; grid-template-rows: 0fr; width: calc(100% - 7rem); opacity: 0; pointer-events: none; transition: grid-template-rows .7s var(--ease), opacity .35s ease; }
+.is-open > .ask__body { grid-template-rows: 1fr; opacity: 1; pointer-events: auto; transition-delay: 0s, .12s; }
+.ask__body > div { overflow: hidden; }
+.ask__body p { padding: 2.8rem 0 3.4rem; font-size: 1.9rem; line-height: 2.6rem; color: #c9c9cc; }
+
+.order { position: relative; height: 100vh; height: 100svh; min-height: 62rem; overflow: hidden; }
+.order::before { content: ""; position: absolute; right: -12rem; top: 50%; width: 110rem; height: 110rem; translate: 0 -50%; background: radial-gradient(closest-side, #25282f, rgb(26 28 33 / .6) 45%, rgb(10 10 11 / 0)); }
+.order::after { content: ""; position: absolute; inset: auto 0 0; height: 20rem; background: linear-gradient(rgb(10 10 11 / 0), var(--bg)); pointer-events: none; }
+.order__pics { position: absolute; right: 1rem; top: 50%; width: 86rem; height: 86rem; translate: 0 -46%; }
+.order__pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: translateX(4rem) scale(.97); transition: opacity .7s ease, transform 1.2s var(--ease); }
+.order__pics img.is-on { opacity: 1; transform: none; }
+.order__title { position: absolute; z-index: 1; left: calc(var(--gutter) - .4rem); top: 15.6rem; font-size: 7.4rem; line-height: 1.04; letter-spacing: -.06em; }
+.order__info { position: absolute; z-index: 1; left: var(--gutter); bottom: 6.4rem; }
+.order__color { font-size: 2.8rem; line-height: 3.4rem; letter-spacing: -.045em; }
+.order__note { margin-top: .4rem; font-size: 1.8rem; line-height: 2.4rem; color: #b9b9bd; }
+.order__price { margin-top: 2.8rem; font-size: 5.2rem; line-height: 1.1; letter-spacing: -.055em; }
+.order__buttons { display: flex; gap: 1rem; margin-top: 2.6rem; }
+.order__buttons .btn { height: 5.8rem; padding: 0 2.8rem; font-size: 1.8rem; }
+
+.footer { position: relative; overflow: hidden; padding: 4rem var(--gutter) 0; line-height: 2.6rem; border-top: 1px solid rgb(242 241 238 / .16); }
+.footer__top { position: relative; height: 12rem; }
+.footer__about { width: 28rem; }
+.footer__col { position: absolute; top: 0; } .footer__col--1 { left: calc(var(--col-1) - var(--gutter)); } .footer__col--2 { left: calc(var(--col-2) - var(--gutter)); }
+.footer__up { position: absolute; right: 0; top: 0; }
+.footer a { background: linear-gradient(currentColor, currentColor) 0 92% / 0 1px no-repeat; transition: background-size .5s var(--ease); } .footer a:hover { background-size: 100% 1px; }
+.footer__bottom { display: flex; justify-content: space-between; margin-top: 3rem; color: #a6a6aa; }
+.footer__word { width: max-content; margin: 1rem 0 -.17em -.025em; padding-right: .07em; font-size: 33.6vw; line-height: 1; letter-spacing: -.07em; white-space: nowrap; background: linear-gradient(var(--text) 25%, #56565b 88%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.deal { width: 52rem; max-width: calc(100vw - 3rem); padding: 3.6rem; border: 1px solid rgb(242 241 238 / .2); border-radius: 2.4rem; background: #141416; color: var(--text); }
+.deal::backdrop { background: rgb(6 6 8 / .78); }
+.deal h2 { margin: 0; font-weight: 500; font-size: 3.6rem; line-height: 1.1; letter-spacing: -.05em; }
+.deal dl { margin: 2.6rem 0; } .deal dl div { display: grid; grid-template-columns: 14rem 1fr; padding: 1.4rem 0; border-top: 1px solid rgb(242 241 238 / .16); }
+.deal dt { color: #a6a6aa; } .deal dd { margin: 0; }
+.deal p { line-height: 2.5rem; color: #c9c9cc; } .deal .btn { width: 100%; justify-content: center; margin-top: 2.8rem; }
 
 /* строки выезжают из-под маски, при уходе уезжают вверх */
 .line { display: block; overflow: hidden; padding: 0 .1em .14em; margin: 0 -.1em -.14em; }
@@ -345,6 +400,20 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
   .hush__phones { top: 26rem; width: 44rem; height: 40rem; }
   .hush__panel { bottom: 2rem; } .hush__status { font-size: 1.9rem; }
   .hush__anc { height: 7rem; padding-right: 1.2rem; } .hush__note { display: none; }
+  .faq { padding: 14rem var(--gutter) 9rem; } .faq__title { font-size: 4.6rem; } .faq__list { margin-top: 3.4rem; }
+  .ask { grid-template-columns: 1fr; } .ask__q { grid-area: 1 / 1; font-size: 2.4rem; line-height: 2.9rem; }
+  .ask__q button { padding: 2rem 0; gap: 1.6rem; } .ask__q span { width: auto; }
+  .ask__body { grid-area: 2 / 1; width: auto; } .ask__body p { padding: 0 0 2.6rem; }
+  .order { min-height: 72rem; } .order__title { top: 14rem; font-size: 4.4rem; }
+  .order__pics { right: 50%; top: 25rem; width: 48rem; height: 40rem; translate: 50% 0; }
+  .order::before { right: 50%; top: 42rem; width: 70rem; height: 70rem; translate: 50% -50%; }
+  .order__info { right: var(--gutter); bottom: 3rem; } .order__price { margin-top: 1.4rem; font-size: 4.4rem; } .order__buttons { margin-top: 1.8rem; }
+  .order__buttons .btn { flex: 1 1 auto; justify-content: center; padding: 0 1.6rem; white-space: nowrap; }
+  .footer__top { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 1.6rem; } .footer__col { position: static; } .footer__col li { padding: .6rem 0; }
+  .footer__about { grid-column: 1 / -1; } .footer__up { position: static; padding: .6rem 0; justify-self: start; }
+  .footer__word { font-size: 32vw; }
+  .footer__bottom { flex-wrap: wrap; gap: .4rem 2rem; }
+  .deal { padding: 2.6rem; } .deal dl div { grid-template-columns: 11rem 1fr; }
   .part { position: static; padding: 0; white-space: normal; } .part::before, .part::after { display: none; }
 }
 

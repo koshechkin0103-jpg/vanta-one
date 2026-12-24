@@ -74,12 +74,15 @@
   /* ---------- 03. Манифест ---------- */
   var manifest = document.querySelector('[data-manifest]');
   var anatomy = document.querySelector('[data-anatomy]');
+  var footer = document.querySelector('.footer');
   function readNav() {
     // блок стоит, пока на него наплывает следующий: прижимаем его нижним краем к окну
     manifest.style.top = Math.min(0, window.innerHeight - manifest.offsetHeight) + 'px';
     var r = manifest.getBoundingClientRect(), h = parseFloat(getComputedStyle(root).fontSize) * 12;
     manifest.style.visibility = anatomy.getBoundingClientRect().top <= 0 ? 'hidden' : '';
-    body.classList.toggle('is-nav-off', r.top < h && anatomy.getBoundingClientRect().top > h);
+    // у футера свои такие же ссылки, меню над ними лишнее
+    var end = footer.getBoundingClientRect().top < window.innerHeight * .45;
+    body.classList.toggle('is-nav-off', end || r.top < h && anatomy.getBoundingClientRect().top > h);
   }
   var seen = new IntersectionObserver(function (list) {
     list.forEach(function (e) {
