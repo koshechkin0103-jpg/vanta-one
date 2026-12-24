@@ -17,7 +17,7 @@
   --col-info: 77.64vw;             /* 1118 */
   --ease: cubic-bezier(.16, 1, .3, 1);
 }
-html { overflow-anchor: none; font-size: clamp(7.6px, min(.6944vw, calc(1.2 * var(--vh))), 15px); background: var(--bg); }
+html { overflow-anchor: none; -webkit-tap-highlight-color: transparent; font-size: clamp(7.6px, min(.6944vw, calc(1.2 * var(--vh))), 15px); background: var(--bg); }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 500 1.8rem/1.34 "Onest", "Segoe UI", Arial, sans-serif; letter-spacing: -.03em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 h1, p, ul { margin: 0; padding: 0; font: inherit; }
@@ -54,7 +54,7 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .menu__close::after { rotate: -45deg; }
 .menu__list { margin: auto 0; }
 .menu__list a { display: block; padding: .7rem 0; font-size: 4.4rem; line-height: 1.12; letter-spacing: -.055em; }
-.menu .btn { height: 5.8rem; justify-content: center; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.menu .btn { height: 5.8rem; justify-content: center; font-size: 1.8rem; }
 .menu :is(a, button):focus-visible, .burger:focus-visible { outline: 1px solid var(--text); outline-offset: -.2rem; }
 @media (min-width: 900px) { .menu { display: none; } }
 
@@ -63,6 +63,7 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .hero__stage { position: sticky; top: 0; height: calc(100 * var(--vh)); min-height: 56rem; overflow: hidden; }
 .hero__media { position: absolute; inset: 0; background: url("../assets/video/hero-poster-1920-v2.jpg") 50% 30% / cover; }
 .hero__video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.hero__video.is-wait { opacity: 0; }
 .hero__shade { position: absolute; inset: 0; background:
   linear-gradient(180deg, rgb(10 10 11 / .7), transparent 22%),
   linear-gradient(180deg, transparent 49%, rgb(10 10 11 / .6) 80%, rgb(10 10 11 / .94)),
@@ -132,7 +133,7 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .beat__price { position: absolute; inset: 53.6rem 0 auto; font-size: 3.4rem; line-height: 1.2; letter-spacing: -.04em; }
 .beat__kit { position: absolute; inset: auto 0 5.6rem; font-size: 1.6rem; color: #b9b9bd; }
 
-.btn { display: inline-flex; align-items: center; gap: 1rem; height: 4.8rem; padding: 0 2.2rem; border: 1px solid rgb(242 241 238 / .4); border-radius: 99rem; font-size: 1.7rem; transition: background .4s, border-color .4s; }
+.btn { display: inline-flex; align-items: center; gap: 1rem; height: 4.8rem; padding: 0 2.2rem; border: 1px solid rgb(242 241 238 / .4); border-radius: 99rem; background: transparent; color: inherit; font-family: inherit; font-weight: 500; font-size: 1.7rem; letter-spacing: inherit; cursor: pointer; transition: background .4s, border-color .4s; }
 .btn:hover { background: rgb(242 241 238 / .1); border-color: rgb(242 241 238 / .8); }
 .btn--light { background: var(--text); border-color: var(--text); color: var(--bg); padding-left: .8rem; }
 .btn--light:hover { background: #fff; }
@@ -393,6 +394,9 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .cart__total { display: flex; justify-content: space-between; font-size: 3rem; line-height: 3.6rem; letter-spacing: -.045em; }
 .cart__bottom .btn { width: 100%; height: 5.8rem; margin-top: 2.2rem; justify-content: center; font-size: 1.8rem; }
 .cart__done { margin-top: 1.8rem; font-size: 1.6rem; line-height: 2.3rem; color: #c9c9cc; }
+
+/* на телефоне рамка фокуса вокруг крестика и бургера не нужна */
+@media (hover: none) and (pointer: coarse) { .burger:focus-visible, .menu button:focus-visible, .cart button:focus-visible { outline: 0; } }
 
 /* ---------- Политика конфиденциальности ---------- */
 .header:has(+ .doc) { position: absolute; }

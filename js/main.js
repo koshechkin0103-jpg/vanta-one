@@ -58,14 +58,20 @@
     render();
   }
 
-  function readScroll() { target = reduce ? 0 : clamp((window.scrollY - hero.offsetTop) / range, 0, 1); }
+  // пока человек ничего не трогал, прокрутку двигает только браузер (вернул на прежнее место): встаём сразу, без проигрывания
+  var acted = false;
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, function () { acted = true; }, { passive: true, once: true }); });
+  function readScroll() {
+    target = reduce ? 0 : clamp((window.scrollY - hero.offsetTop) / range, 0, 1);
+    if (!acted) current = target;
+  }
 
   function render() {
     if (window.scrollY > hero.offsetTop + hero.offsetHeight && current === target && body.classList.contains('is-docked')) return;
     var k = ease(clamp(current / DOCK_AT, 0, 1));
     title.style.transform = 'translate3d(' + dock.x * k + 'px,' + dock.y * k + 'px,0) scale(' + (1 + (dock.s - 1) * k) + ')';
     body.classList.toggle('is-docked', k >= 1);
-    if (video.readyState >= 2 && !video.seeking) {
+    if (primed && video.readyState >= 2 && !video.seeking) {
       var t = clamp(current / VIDEO_END, 0, 1) * (video.duration - .06);
       if (Math.abs(video.currentTime - t) > .008) video.currentTime = t;
     }
@@ -81,12 +87,34 @@
     requestAnimationFrame(frame);
   }
 
+  // Айфон не показывает кадры при перемотке, пока ролик ни разу не запускали. Запускаем на миг под заставкой и сразу
+  // останавливаем; дальше ролик двигает только прокрутка, любой самостоятельный запуск гасим.
+  var primed = !touch;
+  function prime() {
+    var over = false;
+    var done = function () {
+      if (over) return; over = true;
+      video.pause(); primed = true; render();
+      setTimeout(function () { video.classList.remove('is-wait'); }, 250);
+    };
+    video.addEventListener('playing', done, { once: true });
+    var run = video.play();
+    if (run) run.then(done, function () {
+      done();   // режим экономии заряда запрещает запуск без касания: повторяем при первом касании
+      window.addEventListener('touchend', function () { var again = video.play(); if (again) again.then(function () { video.pause(); }, function () {}); }, { once: true, passive: true });
+    });
+    setTimeout(done, 800);
+  }
+  if (touch) {
+    video.classList.add('is-wait');
+    video.addEventListener('loadeddata', prime, { once: true });
+    video.addEventListener('playing', function () { if (primed) video.pause(); });
+  }
+
   // Ролик загружаем целиком: тогда перемотка мгновенна на любом хостинге.
   function loadVideo() {
     var src = phone ? video.dataset.srcPhone : video.dataset.src;
     var use = function (url) { video.preload = 'auto'; video.src = url; video.load(); };
-    // айфон не показывает кадры при перемотке, пока ролик ни разу не запускали
-    if (touch) video.addEventListener('loadeddata', function () { var run = video.play(); if (run) run.then(function () { video.pause(); }).catch(function () {}); }, { once: true });
     if (!/^https?:$/.test(location.protocol)) { use(src); return; }
     fetch(src)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })

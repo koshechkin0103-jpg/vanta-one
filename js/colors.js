@@ -1,6 +1,6 @@
 // 05. Цвета: три пары на сцене → платформа метро → облёт с фразами → гравировка → итог.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP, inTurn, pause } from './headphones.js?v=15';
+import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP, inTurn, pause } from './headphones.js?v=16';
 
 const section = document.querySelector('[data-colors]');
 const stage = section.querySelector('.colors__stage');
@@ -34,31 +34,20 @@ const tour = u => u < (T.notes[0][1] + T.notes[1][0]) / 2 ? 0 : u < (T.notes[1][
 let line, room, studio, hero, ghost, engraving;
 
 /* ---------- Общие детали ---------- */
-let softTex, beamTex, streakTex, flareTex;
+let softTex, streakTex, flareTex;
+// Мягкие пятна считаем сами, а не рисуем градиентом: Safari на айфоне портит цвет полупрозрачных градиентов, и свет рябит цветными точками
+function alphaTexture(w, h, alpha) {
+  const data = new Uint8Array(w * h * 4).fill(255);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data[(y * w + x) * 4 + 3] = Math.round(255 * clamp(alpha((x + .5) / w, (y + .5) / h)));
+  const t = new THREE.DataTexture(data, w, h); t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+}
 function textures() {
-  softTex = canvasTexture(256, 256, (g, w, h) => {
-    const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-    r.addColorStop(0, '#fff'); r.addColorStop(.4, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = r; g.fillRect(0, 0, w, h);
-  }, [1, 1], true);
-  flareTex = canvasTexture(256, 256, (g, w, h) => {
-    const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-    for (let i = 0; i <= 14; i++) r.addColorStop(i / 14, `rgba(255,255,255,${Math.pow(1 - i / 14, 3)})`);
-    g.fillStyle = r; g.fillRect(0, 0, w, h);
-  }, [1, 1], true);
-  beamTex = canvasTexture(128, 4, (g, w, h) => {
-    const r = g.createLinearGradient(0, 0, w, 0);
-    for (let i = 0; i <= 10; i++) r.addColorStop(i / 10, `rgba(255,255,255,${Math.pow(1 - Math.abs(i / 5 - 1), 2.2)})`);
-    g.fillStyle = r; g.fillRect(0, 0, w, h);
-  }, [1, 1], true);
-  // тот же луч с мягкими концами
-  const fade = stops => canvasTexture(128, 256, (g, w, h) => {
-    g.drawImage(beamTex.image, 0, 0, w, h);
-    g.globalCompositeOperation = 'destination-in'; const r = g.createLinearGradient(0, 0, 0, h);
-    stops.forEach(([at, a]) => r.addColorStop(at, `rgba(255,255,255,${a})`)); g.fillStyle = r; g.fillRect(0, 0, w, h);
-  }, [1, 1], true);
-  streakTex = fade([[0, 0], [.3, .8], [.5, 1], [.7, .8], [1, 0]]);
-  streakTex.wrapS = streakTex.wrapT = THREE.ClampToEdgeWrapping;
+  const r = (u, v) => Math.hypot(u - .5, v - .5) * 2;
+  softTex = alphaTexture(256, 256, (u, v) => { const d = r(u, v); return d < .4 ? 1 - d / .4 * .65 : .35 * (1 - (d - .4) / .6); });
+  flareTex = alphaTexture(256, 256, (u, v) => Math.pow(Math.max(0, 1 - r(u, v)), 3));
+  // луч с мягкими концами
+  streakTex = alphaTexture(128, 256, (u, v) => { const e = Math.min(v, 1 - v); return Math.pow(1 - Math.abs(u * 2 - 1), 2.2) * (e < .3 ? e / .3 * .8 : .8 + (e - .3)); });
 }
 // Напольный прожектор: корпус с линзой, расходящийся вверх луч, пятно света на полу и отражение
 const shafts = [];
@@ -228,7 +217,7 @@ function noteMaterial() {
       void main(){ float x=vUv.x+(1.-vUv.y)*.35;
         float a=smoothstep(0.,.3,uIn*1.65-x), b=1.-smoothstep(0.,.3,uOut*1.65-x);
         vec2 q=vUv; q.y+=(1.-a)*.05-(1.-b)*.05; vec4 t=texture2D(map,q);
-        gl_FragColor=vec4(mix(uColor*.35,uColor*2.2,a*b),t.a*a*b*mix(.55,1.,t.r)); }`
+        gl_FragColor=vec4(mix(uColor*.35,uColor*2.2,a*b),t.a*a*b); }`
   });
 }
 function buildStudio() {

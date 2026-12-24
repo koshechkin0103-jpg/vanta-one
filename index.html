@@ -12,7 +12,7 @@
 <link rel="preload" href="assets/video/hero-poster-1920-v2.jpg" as="image" media="not all and (max-aspect-ratio: 7/10)">
 <link rel="preload" href="assets/video/hero-poster-phone.jpg" as="image" media="(max-aspect-ratio: 7/10)">
 <link rel="modulepreload" href="js/vendor/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 
@@ -34,7 +34,7 @@
 </header>
 
 <dialog class="menu" data-menu aria-label="Меню">
-  <div class="menu__box">
+  <div class="menu__box" tabindex="-1" autofocus>
     <p class="menu__logo" aria-hidden="true">Vanta®</p>
     <button class="menu__close" type="button" data-menu-close aria-label="Закрыть меню"></button>
     <ul class="menu__list">
@@ -362,7 +362,7 @@
   </div>
 
   <dialog class="cart" data-cart aria-labelledby="cart-title">
-    <div class="cart__box">
+    <div class="cart__box" tabindex="-1" autofocus>
       <div class="cart__head"><h2 id="cart-title">Корзина</h2><button class="cart__close" type="button" data-cart-close aria-label="Закрыть корзину"></button></div>
       <div class="cart__empty"><p>Пока пусто. Выберите цвет, при желании добавьте гравировку, и&nbsp;пара появится здесь.</p><a class="btn" href="#colors" data-cart-close>Выбрать цвет</a></div>
       <ul class="cart__list" data-cart-list></ul>
@@ -376,11 +376,11 @@
 </main>
 <div class="turn"><i aria-hidden="true"></i><p>Поверните телефон вертикально</p></div>
 
-<script src="js/main.js?v=15" defer></script>
-<script src="js/order.js?v=15" defer></script>
-<script type="module" src="js/scene.js?v=15"></script>
-<script type="module" src="js/anatomy.js?v=15"></script>
-<script type="module" src="js/colors.js?v=15"></script>
-<script type="module" src="js/hush.js?v=15"></script>
+<script src="js/main.js?v=16" defer></script>
+<script src="js/order.js?v=16" defer></script>
+<script type="module" src="js/scene.js?v=16"></script>
+<script type="module" src="js/anatomy.js?v=16"></script>
+<script type="module" src="js/colors.js?v=16"></script>
+<script type="module" src="js/hush.js?v=16"></script>
 </body>
 </html>
