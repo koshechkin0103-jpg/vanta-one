@@ -41,7 +41,7 @@ function build([music, metro]) {
   const n = loop(metro, FILES.metro[1]), rise = gain(0), ne = eye(), low = ctx.createBiquadFilter(), high = ctx.createBiquadFilter(), lg = gain(1), hg = gain(1);
   low.type = 'lowpass'; high.type = 'highpass'; low.frequency.value = high.frequency.value = 420; low.Q.value = high.Q.value = -3;
   n.connect(rise); n.connect(ne); rise.connect(low).connect(lg).connect(out); rise.connect(high).connect(hg).connect(out);
-  rise.gain.setValueAtTime(0, now + .9); rise.gain.linearRampToValueAtTime(.74, now + 3);
+  rise.gain.setValueAtTime(0, now + .9); rise.gain.linearRampToValueAtTime(.42, now + 3.4);
   return { out, m, n, lg, hg, me, ne };
 }
 async function start() {
