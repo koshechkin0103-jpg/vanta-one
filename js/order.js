@@ -40,7 +40,7 @@
   var KEY = 'vanta-cart', PRICE = 14990, MAX = 9;
   var COLORS = { obsidian: ['Обсидиан', '#2b2b2e'], steel: ['Сталь', '#a9a9a6'], ice: ['Лёд', '#f3f3f0'] };
   var cart = document.querySelector('[data-cart]'), list = cart.querySelector('[data-cart-list]'), done = cart.querySelector('[data-cart-done]');
-  var opener = document.querySelector('[data-cart-open]');
+  var openers = all('[data-cart-open]');
   var money = function (n) { return String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0₽'; };
   var items = [];
   function load() {
@@ -76,7 +76,7 @@
     list.replaceChildren.apply(list, items.map(row));
     cart.classList.toggle('is-empty', !count); done.hidden = true;
     cart.querySelector('[data-cart-total]').textContent = money(PRICE * count);
-    opener.textContent = count ? 'Корзина (' + count + ')' : 'Корзина';
+    openers.forEach(function (b) { b.textContent = count ? 'Корзина (' + count + ')' : 'Корзина'; });
     document.dispatchEvent(new CustomEvent('vanta:cart', { detail: items }));
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (err) { /* приватный режим: корзина живёт до закрытия страницы */ } render(); }
@@ -100,7 +100,7 @@
     var next = list.querySelector('[data-act="' + act + '"][data-i="' + i + '"]:not(:disabled)') || list.querySelector('button:not(:disabled)') || cart.querySelector('[data-cart-close]');
     next.focus({ preventScroll: true });
   });
-  opener.addEventListener('click', open);
+  openers.forEach(function (b) { b.addEventListener('click', open); });
   all('[data-cart-close]').forEach(function (b) { b.addEventListener('click', function () { cart.close(); }); });
   cart.addEventListener('click', function (e) { if (e.target === cart) cart.close(); });
   ['wheel', 'touchmove'].forEach(function (n) { cart.addEventListener(n, function (e) { if (e.target === cart) e.preventDefault(); }, { passive: false }); });

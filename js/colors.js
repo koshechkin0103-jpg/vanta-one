@@ -1,6 +1,6 @@
 // 05. Цвета: три пары на сцене → платформа метро → облёт с фразами → гравировка → итог.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP, inTurn, pause } from './headphones.js?v=14';
+import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP, inTurn, pause } from './headphones.js?v=15';
 
 const section = document.querySelector('[data-colors]');
 const stage = section.querySelector('.colors__stage');
@@ -467,8 +467,7 @@ async function start() {
   p = pT; describe(); requestAnimationFrame(frame);
 }
 addEventListener('scroll', read, { passive: true });
-// панель браузера на телефоне прячется при прокрутке: высота меняется, пересчёт не нужен
-let seenW = innerWidth;
-addEventListener('resize', () => { if (matchMedia('(pointer: coarse)').matches && innerWidth === seenW) return; seenW = innerWidth; measure(); });
+// размеры меняет main.js: на телефоне панель браузера не считается изменением
+addEventListener('vanta:size', measure);
 if (!reduce && matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 inTurn(() => Promise.all([document.fonts?.load('500 40px Onest', 'Аня'), document.fonts?.load('500 40px Onest', 'Vanta')]).catch(() => {}).then(start));

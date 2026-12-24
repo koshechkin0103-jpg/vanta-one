@@ -9,10 +9,10 @@
 <script>document.documentElement.classList.add("js")</script>
 <link rel="preload" href="assets/fonts/onest-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/onest-500-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/video/hero-poster-1920-v2.jpg" as="image" media="not all and (max-aspect-ratio: 13/20)">
-<link rel="preload" href="assets/video/hero-poster-phone.jpg" as="image" media="(max-aspect-ratio: 13/20)">
+<link rel="preload" href="assets/video/hero-poster-1920-v2.jpg" as="image" media="not all and (max-aspect-ratio: 7/10)">
+<link rel="preload" href="assets/video/hero-poster-phone.jpg" as="image" media="(max-aspect-ratio: 7/10)">
 <link rel="modulepreload" href="js/vendor/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body>
 
@@ -30,7 +30,24 @@
     </ul>
   </nav>
   <button class="header__cart" type="button" data-cart-open aria-haspopup="dialog">Корзина</button>
+  <button class="burger" type="button" data-menu-open aria-haspopup="dialog" aria-label="Открыть меню"></button>
 </header>
+
+<dialog class="menu" data-menu aria-label="Меню">
+  <div class="menu__box">
+    <p class="menu__logo" aria-hidden="true">Vanta®</p>
+    <button class="menu__close" type="button" data-menu-close aria-label="Закрыть меню"></button>
+    <ul class="menu__list">
+      <li><a href="#sound">Звук</a></li>
+      <li><a href="#comfort">Комфорт</a></li>
+      <li><a href="#colors">Цвета</a></li>
+      <li><a href="#specs">Характеристики</a></li>
+      <li><a href="#listen">Послушать разницу</a></li>
+      <li><a href="#faq">Вопросы</a></li>
+    </ul>
+    <button class="btn" type="button" data-cart-open data-menu-close aria-haspopup="dialog">Корзина</button>
+  </div>
+</dialog>
 
 <main id="top">
   <!-- 01. Первый экран: видео перематывается скроллом -->
@@ -359,11 +376,11 @@
 </main>
 <div class="turn"><i aria-hidden="true"></i><p>Поверните телефон вертикально</p></div>
 
-<script src="js/main.js?v=14" defer></script>
-<script src="js/order.js?v=14" defer></script>
-<script type="module" src="js/scene.js?v=14"></script>
-<script type="module" src="js/anatomy.js?v=14"></script>
-<script type="module" src="js/colors.js?v=14"></script>
-<script type="module" src="js/hush.js?v=14"></script>
+<script src="js/main.js?v=15" defer></script>
+<script src="js/order.js?v=15" defer></script>
+<script type="module" src="js/scene.js?v=15"></script>
+<script type="module" src="js/anatomy.js?v=15"></script>
+<script type="module" src="js/colors.js?v=15"></script>
+<script type="module" src="js/hush.js?v=15"></script>
 </body>
 </html>

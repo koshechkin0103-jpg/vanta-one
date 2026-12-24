@@ -1,6 +1,6 @@
 // 02. Скролл-сцена: чёрный блок наплывает на первый экран, внутри вращается 3D-модель.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, studioEnvironment, inTurn } from './headphones.js?v=14';
+import { createHeadphones, studioEnvironment, inTurn } from './headphones.js?v=15';
 
 const section = document.querySelector('[data-scene]');
 const canvas = section.querySelector('[data-scene-gl]');
@@ -45,7 +45,7 @@ function readScroll() {
 function fitBeat(p, i) {
   const label = beats[i].querySelector('.beat__label'); if (i < 1 || i > 4 || !label) return p;
   const cards = [...beats[i].querySelectorAll('.card')].map(c => c.offsetTop + c.offsetHeight);
-  const from = Math.max(cards.length ? 0 : logo.offsetTop + logo.offsetHeight * 2.6, ...cards) + 8, room = label.offsetTop - 8 - from;
+  const from = Math.max(cards.length ? 0 : logo.offsetTop + logo.offsetHeight * (W < 900 ? 1.7 : 2.6), ...cards) + 8, room = label.offsetTop - 8 - from;
   if (room >= p.h * H) return p;
   return { ...p, h: Math.max(.2, room / H), sy: (from + room / 2) / H };
 }
@@ -163,9 +163,8 @@ inTurn(() => {
 measure();
 enter = enterT; stage = stageT;
 addEventListener('scroll', readScroll, { passive: true });
-// панель браузера на телефоне прячется при прокрутке: высота меняется, пересчёт не нужен
-let seenW = innerWidth;
-addEventListener('resize', () => { if (matchMedia('(pointer: coarse)').matches && innerWidth === seenW) return; seenW = innerWidth; measure(); });
+// размеры меняет main.js: на телефоне панель браузера не считается изменением
+addEventListener('vanta:size', measure);
 document.fonts?.ready.then(measure);
 if (!reduce && matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => {
   mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1;

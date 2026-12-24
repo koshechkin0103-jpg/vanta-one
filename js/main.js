@@ -7,13 +7,36 @@
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 
+  /* ---------- Высота экрана ----------
+     На телефоне панель браузера прячется и появляется при прокрутке. Если блоки меряются от живой высоты окна,
+     вся страница над читателем сжимается и картинка прыгает. Поэтому высоту запоминаем и меняем только при повороте. */
+  var touch = window.matchMedia('(pointer: coarse)').matches;
+  var big = 0, small = 0, seenW = 0;
+  function probe(unit) {
+    var el = document.createElement('div'); el.style.cssText = 'position:fixed;top:0;visibility:hidden;height:100vh;height:100' + unit;
+    body.appendChild(el); var h = el.offsetHeight; el.remove(); return h;
+  }
+  // возвращает true, если размеры блоков изменились
+  function fitScreen() {
+    var turned = window.innerWidth !== seenW, now = probe('lvh');
+    if (touch && !turned && now <= big + 1) return false;
+    // в некоторых браузерах полная высота видна только после первой прокрутки: тогда один раз увеличиваем
+    if (turned || !touch) small = probe('svh');
+    seenW = window.innerWidth; big = now;
+    root.classList.toggle('is-short', seenW < 900 && small <= 720);
+    if (touch) {
+      root.style.setProperty('--vh', big / 100 + 'px'); root.style.setProperty('--svh', small + 'px'); root.style.setProperty('--bar', big - small + 'px');
+    }
+    return true;
+  }
+  fitScreen();
+
   /* ---------- 01. Первый экран ---------- */
   var hero = document.querySelector('[data-hero]');
   var video = hero.querySelector('[data-hero-video]');
   var title = hero.querySelector('[data-hero-title]');
   var logo = document.querySelector('.header__logo');
-  var touch = window.matchMedia('(pointer: coarse)').matches;
-  var phone = window.matchMedia('(max-aspect-ratio: 13/20)').matches;
+  var phone = window.matchMedia('(max-aspect-ratio: 7/10)').matches;
   var stage = hero.querySelector('.hero__stage');
 
   var DOCK_AT = .5;        // к этой доле прокрутки название становится логотипом
@@ -75,18 +98,22 @@
   var manifest = document.querySelector('[data-manifest]');
   var anatomy = document.querySelector('[data-anatomy]');
   var footer = document.querySelector('.footer');
+  var lastY = 0;
   function readNav() {
     // блок стоит, пока на него наплывает следующий: прижимаем его нижним краем к окну
     manifest.style.top = Math.min(0, stage.offsetHeight - manifest.offsetHeight) + 'px';
     var r = manifest.getBoundingClientRect(), h = parseFloat(getComputedStyle(root).fontSize) * 12;
     manifest.style.visibility = anatomy.getBoundingClientRect().top <= 0 ? 'hidden' : '';
     // у футера свои такие же ссылки, меню над ними лишнее
-    var end = footer.getBoundingClientRect().top < window.innerHeight * .45;
-    var over = r.top < h && anatomy.getBoundingClientRect().top > h, small = window.innerWidth < 900;
-    body.classList.toggle('is-nav-off', end || over && !small);
+    var end = footer.getBoundingClientRect().top < stage.offsetHeight * .45;
+    var over = r.top < h && anatomy.getBoundingClientRect().top > h, narrow = window.innerWidth < 900;
+    body.classList.toggle('is-nav-off', end || over && !narrow);
     // на телефоне под шапкой темнеет фон: текст уходит под неё и не спорит с меню
-    var sp = specs.getBoundingClientRect();
-    body.classList.toggle('is-head-solid', small && (over || sp.top < 0 && sp.bottom > h));
+    body.classList.toggle('is-head-solid', narrow && (over || specs.getBoundingClientRect().top < 0));
+    // на телефоне шапка прячется при прокрутке вниз и возвращается при прокрутке вверх
+    var y = clamp(window.scrollY, 0, root.scrollHeight - window.innerHeight);
+    if (!narrow || y < hero.offsetHeight - stage.offsetHeight) { body.classList.remove('is-head-off'); lastY = y; }
+    else if (Math.abs(y - lastY) > 10) { body.classList.toggle('is-head-off', y > lastY); lastY = y; }
   }
   var seen = new IntersectionObserver(function (list) {
     list.forEach(function (e) {
@@ -101,7 +128,7 @@
   var specs = document.querySelector('[data-specs]');
   var groups = [].slice.call(specs.querySelectorAll('[data-spec]')), pics = specs.querySelectorAll('[data-spec-pic]'), shownSpec = 0;
   function readSpecs() {
-    var H = window.innerHeight, top = specs.getBoundingClientRect().top, now = 0;
+    var H = stage.offsetHeight, top = specs.getBoundingClientRect().top, now = 0;
     // верх блока растворяет витрину цветов так же, как она растворяла «Что внутри»
     if (top > -H) specs.style.setProperty('--veil', Math.max(0, Math.min(1, (H - top) / (H * .4))).toFixed(3));
     if (top > H) return;
@@ -111,16 +138,28 @@
     pics.forEach(function (el, i) { el.classList.toggle('is-on', i === now); el.classList.toggle('is-past', i < now); });
   }
   window.addEventListener('scroll', readSpecs, { passive: true });
-  window.addEventListener('resize', readSpecs);
   readSpecs();
 
   window.addEventListener('scroll', readNav, { passive: true });
-  window.addEventListener('resize', readNav);
   readNav();
 
   window.addEventListener('scroll', readScroll, { passive: true });
-  var seenW = window.innerWidth;
-  window.addEventListener('resize', function () { if (touch && window.innerWidth === seenW) return; seenW = window.innerWidth; measure(); });
+  window.addEventListener('resize', function () {
+    var at = null;
+    document.querySelectorAll('main > section, .manifest-pin, .tail > section').forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top <= 0 && r.bottom > 0) at = { el: el, part: -r.top / r.height }; });
+    if (!fitScreen()) return;
+    // остаёмся на том же месте страницы
+    if (touch && at && window.scrollY > big) { var r = at.el.getBoundingClientRect(); window.scrollTo(0, window.scrollY + r.top + at.part * r.height); }
+    measure(); readNav(); readSpecs();
+    window.dispatchEvent(new Event('vanta:size'));
+  });
+
+  /* ---------- Меню на телефоне ---------- */
+  var menu = document.querySelector('[data-menu]');
+  document.querySelector('[data-menu-open]').addEventListener('click', function () { menu.showModal(); });
+  menu.addEventListener('click', function (e) { if (e.target.closest('a, [data-menu-close]')) menu.close(); });
+  menu.addEventListener('touchmove', function (e) { if (menu.scrollHeight <= menu.clientHeight) e.preventDefault(); }, { passive: false });
+  document.querySelector('.header').addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) body.classList.remove('is-head-off'); });
 
   /* ---------- Плавный переход по ссылкам внутри страницы ---------- */
   var glide = 0;
