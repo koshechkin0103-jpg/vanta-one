@@ -11,7 +11,7 @@
 <link rel="preload" href="assets/fonts/onest-500-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/video/hero-poster-1920-v2.jpg" as="image">
 <link rel="modulepreload" href="js/vendor/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 
@@ -259,11 +259,33 @@
       </section>
     </div>
   </section>
+
+  <!-- 07. Послушайте разницу: музыка в метро и кнопка шумоподавления -->
+  <section class="hush" id="listen" data-hush data-state="idle">
+    <canvas class="hush__canvas" data-hush-canvas aria-hidden="true"></canvas>
+    <div class="hush__phones" data-hush-phones aria-hidden="true"></div>
+    <div class="hush__head" data-reveal>
+      <h2 class="hush__title"><span class="line"><span>Послушайте разницу</span></span></h2>
+      <p class="hush__lead rise">Включите музыку в&nbsp;вагоне метро, а&nbsp;потом уберите метро одной кнопкой.</p>
+    </div>
+    <div class="hush__panel">
+      <p class="hush__status" data-hush-status role="status"></p>
+      <div class="hush__controls">
+        <div class="hush__start"><button class="hush__play" type="button" data-hush-play><i aria-hidden="true"></i>Включить звук</button></div>
+        <div class="hush__live">
+          <button class="hush__anc" type="button" role="switch" aria-checked="false" aria-label="Шумоподавление" data-hush-anc><span>Шумоподавление</span><b data-hush-db aria-hidden="true">0 дБ</b><i aria-hidden="true"></i></button>
+          <button class="hush__stop" type="button" data-hush-stop>Выключить звук</button>
+        </div>
+      </div>
+      <p class="hush__note">Звуковая имитация</p>
+    </div>
+  </section>
 </main>
 
-<script src="js/main.js?v=8" defer></script>
-<script type="module" src="js/scene.js?v=8"></script>
-<script type="module" src="js/anatomy.js?v=8"></script>
-<script type="module" src="js/colors.js?v=8"></script>
+<script src="js/main.js?v=9" defer></script>
+<script type="module" src="js/scene.js?v=9"></script>
+<script type="module" src="js/anatomy.js?v=9"></script>
+<script type="module" src="js/colors.js?v=9"></script>
+<script type="module" src="js/hush.js?v=9"></script>
 </body>
 </html>
