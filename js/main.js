@@ -13,6 +13,9 @@
   var video = hero.querySelector('[data-hero-video]');
   var title = hero.querySelector('[data-hero-title]');
   var logo = document.querySelector('.header__logo');
+  var touch = window.matchMedia('(pointer: coarse)').matches;
+  var phone = window.matchMedia('(max-aspect-ratio: 13/20)').matches;
+  var stage = hero.querySelector('.hero__stage');
 
   var DOCK_AT = .5;        // к этой доле прокрутки название становится логотипом
   var VIDEO_END = .94;     // дальше кадр замирает, чтобы его успели рассмотреть
@@ -23,7 +26,7 @@
 
   function measure() {
     // последние 100vh герой стоит на месте: на него наплывает следующий блок
-    range = Math.max(1, hero.offsetHeight - 2 * window.innerHeight);
+    range = Math.max(1, hero.offsetHeight - 2 * stage.offsetHeight);
     title.style.transform = 'none';
     // offset-координаты: на них не влияют transform и прокрутка
     var s = parseFloat(getComputedStyle(logo).fontSize) / parseFloat(getComputedStyle(title).fontSize);
@@ -62,8 +65,10 @@
 
   // Ролик загружаем целиком: тогда перемотка мгновенна на любом хостинге.
   function loadVideo() {
-    var src = video.dataset.src;
+    var src = phone ? video.dataset.srcPhone : video.dataset.src;
     var use = function (url) { video.preload = 'auto'; video.src = url; video.load(); };
+    // айфон не показывает кадры при перемотке, пока ролик ни разу не запускали
+    if (touch) video.addEventListener('loadeddata', function () { var run = video.play(); if (run) run.then(function () { video.pause(); }).catch(function () {}); }, { once: true });
     if (!/^https?:$/.test(location.protocol)) { use(src); return; }
     fetch(src)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
@@ -77,19 +82,26 @@
   var footer = document.querySelector('.footer');
   function readNav() {
     // блок стоит, пока на него наплывает следующий: прижимаем его нижним краем к окну
-    manifest.style.top = Math.min(0, window.innerHeight - manifest.offsetHeight) + 'px';
+    manifest.style.top = Math.min(0, stage.offsetHeight - manifest.offsetHeight) + 'px';
     var r = manifest.getBoundingClientRect(), h = parseFloat(getComputedStyle(root).fontSize) * 12;
     manifest.style.visibility = anatomy.getBoundingClientRect().top <= 0 ? 'hidden' : '';
     // у футера свои такие же ссылки, меню над ними лишнее
     var end = footer.getBoundingClientRect().top < window.innerHeight * .45;
-    body.classList.toggle('is-nav-off', end || r.top < h && anatomy.getBoundingClientRect().top > h);
+    var over = r.top < h && anatomy.getBoundingClientRect().top > h, small = window.innerWidth < 900;
+    body.classList.toggle('is-nav-off', end || over && !small);
+    // на телефоне под шапкой темнеет фон: текст уходит под неё и не спорит с меню
+    var sp = specs.getBoundingClientRect();
+    body.classList.toggle('is-head-solid', small && (over || sp.top < 0 && sp.bottom > h));
   }
   var seen = new IntersectionObserver(function (list) {
     list.forEach(function (e) {
       if (e.isIntersecting) { e.target.classList.add('is-in'); seen.unobserve(e.target); }
     });
   }, { rootMargin: '0px 0px -22% 0px' });
-  document.querySelectorAll('[data-reveal]').forEach(function (el) { seen.observe(el); });
+  // цена и кнопки стоят у самого низа экрана: им ждать прокрутки нельзя
+  var low = document.querySelector('.order__info');
+  document.querySelectorAll('[data-reveal]').forEach(function (el) { if (el !== low) seen.observe(el); });
+  new IntersectionObserver(function (list, me) { if (list[0].isIntersecting) { low.classList.add('is-in'); me.disconnect(); } }, { threshold: .3 }).observe(low);
   /* ---------- 06. Характеристики: картинка слева следует за разделом справа ---------- */
   var specs = document.querySelector('[data-specs]');
   var groups = [].slice.call(specs.querySelectorAll('[data-spec]')), pics = specs.querySelectorAll('[data-spec-pic]'), shownSpec = 0;
@@ -112,7 +124,8 @@
   readNav();
 
   window.addEventListener('scroll', readScroll, { passive: true });
-  window.addEventListener('resize', measure);
+  var seenW = window.innerWidth;
+  window.addEventListener('resize', function () { if (touch && window.innerWidth === seenW) return; seenW = window.innerWidth; measure(); });
   if (!reduce && window.matchMedia('(pointer: fine)').matches) {
     window.addEventListener('pointermove', function (e) {
       mouse.x = e.clientX / window.innerWidth * 2 - 1;
@@ -130,8 +143,8 @@
   window.vantaShown = new Promise(function (r) { shown = r; });
   var ready = function () {
     measure(); root.classList.add('is-ready');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(shown, 60); }); });
-    setTimeout(shown, 1200);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(shown, touch ? 1500 : 60); }); });
+    setTimeout(shown, touch ? 2600 : 1200);
   };
   if (document.fonts && document.fonts.ready) {
     Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1500); })]).then(ready);

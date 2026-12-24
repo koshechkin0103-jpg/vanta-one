@@ -1,6 +1,6 @@
 // 05. Цвета: три пары на сцене → платформа метро → облёт с фразами → гравировка → итог.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP, inTurn, pause } from './headphones.js?v=11';
+import { createHeadphones, applyFinish, studioEnvironment, canvasTexture, surface, CUP, inTurn, pause } from './headphones.js?v=12';
 
 const section = document.querySelector('[data-colors]');
 const stage = section.querySelector('.colors__stage');
@@ -268,10 +268,10 @@ function buildStudio() {
     slot.position.set(0, Math.sin(t * 1.1) * .012, 0); slot.scale.setScalar(1); slot.rotation.set(0, spin + Math.sin(t * .5) * .05 * span(p, 5.9, 6.3), 0);
     streaks.forEach(m => { m.material.color.copy(c).multiplyScalar(m.userData.k * (1 - .75 * span(p, 4.8, 5.1) * (1 - span(p, 5.9, 6.2)))); m.position.y = (m.userData.y + 1 + t * m.userData.v) % 2.4 - 1.2; });
     notes.forEach((n, j) => {
-      const [x, y] = T.notes[j], u = n.m.material.uniforms, w = tall ? .9 : .27 * d;
+      const [x, y] = T.notes[j], u = n.m.material.uniforms, w = tall ? 1.12 : .27 * d;
       u.map.value = tex[i][j]; u.uColor.value.set('#f2f1ee'); u.uIn.value = lin(p, x, lerp(x, y, .38)); u.uOut.value = lin(p, lerp(x, y, .78), y);
       n.m.visible = u.uIn.value > 0 && u.uOut.value < 1; n.m.scale.setScalar(w);
-      n.m.position.set(tall ? 0 : n.side > 0 ? .52 + w / 2 : -.52 - w / 2 + .06, (tall ? -.78 : 0) + lerp(-.05, .05, lin(p, x, y)), .12);
+      n.m.position.set(tall ? 0 : n.side > 0 ? .52 + w / 2 : -.52 - w / 2 + .06, (tall ? -.8 : 0) + lerp(-.05, .05, lin(p, x, y)), .12);
     });
     const show = span(p, 4.85, 5.2) * (1 - span(p, 5.85, 6.15)); rows.visible = show > .001;
     bands.forEach(b => { b.material.opacity = show; b.material.color.copy(c).multiplyScalar(.28); b.material.map.offset.x = (reduce ? 0 : t * .035 * b.userData.v) + (1 - show) * .3 * Math.sign(b.userData.v); });
@@ -462,6 +462,8 @@ async function start() {
   p = pT; describe(); requestAnimationFrame(frame);
 }
 addEventListener('scroll', read, { passive: true });
-addEventListener('resize', measure);
+// панель браузера на телефоне прячется при прокрутке: высота меняется, пересчёт не нужен
+let seenW = innerWidth;
+addEventListener('resize', () => { if (matchMedia('(pointer: coarse)').matches && innerWidth === seenW) return; seenW = innerWidth; measure(); });
 if (!reduce && matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 inTurn(() => Promise.all([document.fonts?.load('500 40px Onest', 'Аня'), document.fonts?.load('500 40px Onest', 'Vanta')]).catch(() => {}).then(start));

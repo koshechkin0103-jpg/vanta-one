@@ -1,6 +1,6 @@
 // 02. Скролл-сцена: чёрный блок наплывает на первый экран, внутри вращается 3D-модель.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, studioEnvironment, inTurn } from './headphones.js?v=11';
+import { createHeadphones, studioEnvironment, inTurn } from './headphones.js?v=12';
 
 const section = document.querySelector('[data-scene]');
 const canvas = section.querySelector('[data-scene-gl]');
@@ -25,6 +25,7 @@ const TALL = [
   { sx: .5, sy: .44, h: .36 }, { sx: .5, sy: .36, h: .42 }, { sx: .42, sy: .36, h: .48 },
   { sx: .5, sy: .55, h: .36 }, { sx: .5, sy: .55, h: .36 }, { sx: .5, sy: .56, h: 1.6 }
 ].map((p, i) => ({ ...WIDE[i], ...p }));
+let fit = TALL;
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -40,11 +41,20 @@ function readScroll() {
   enterT = clamp((y - top + H) / H);               // 0 — блок ещё под экраном, 1 — накрыл целиком
   stageT = clamp((y - top) / seg, 0, beats.length - 1);
 }
+// на телефоне модель занимает место между шапкой (или карточками) и подписью, чтобы не лежать на тексте
+function fitBeat(p, i) {
+  const label = beats[i].querySelector('.beat__label'); if (i < 1 || i > 4 || !label) return p;
+  const cards = [...beats[i].querySelectorAll('.card')].map(c => c.offsetTop + c.offsetHeight);
+  const from = Math.max(cards.length ? 0 : logo.offsetTop + logo.offsetHeight * 2.6, ...cards) + 8, room = label.offsetTop - 8 - from;
+  if (room >= p.h * H) return p;
+  return { ...p, h: Math.max(.2, room / H), sy: (from + room / 2) / H };
+}
 function measure() {
-  W = section.clientWidth; H = window.innerHeight; tall = W < 900 || H > W;
+  W = section.clientWidth; H = section.querySelector('.scene__stage').clientHeight; tall = W < 900 || H > W;
   top = section.getBoundingClientRect().top + window.scrollY;
   seg = (section.offsetHeight - H * 2.3) / (beats.length - 1);
   word.style.transform = 'none';
+  if (tall) fit = TALL.map(fitBeat);
   const w = word.offsetWidth, h = word.offsetHeight, k = parseFloat(getComputedStyle(logo).fontSize) / parseFloat(getComputedStyle(word).fontSize);
   const ox = word.offsetLeft, oy = word.offsetTop;
   wordFrom = { x: W / 2 - w / 2 - ox, y: H * .43 - h / 2 - oy, s: 1 };
@@ -91,7 +101,7 @@ function init3D() {
   holder.add(model); scene.add(holder);
 }
 function pose(f) {
-  const set = tall ? TALL : WIDE, i = Math.min(set.length - 2, Math.floor(f));
+  const set = tall ? fit : WIDE, i = Math.min(set.length - 2, Math.floor(f));
   const t = smooth(clamp((f - i - HOLD) / (1 - 2 * HOLD))), a = set[i], b = set[i + 1], o = {};
   for (const k in a) o[k] = lerp(a[k], b[k], t);
   return o;
@@ -153,7 +163,9 @@ inTurn(() => {
 measure();
 enter = enterT; stage = stageT;
 addEventListener('scroll', readScroll, { passive: true });
-addEventListener('resize', measure);
+// панель браузера на телефоне прячется при прокрутке: высота меняется, пересчёт не нужен
+let seenW = innerWidth;
+addEventListener('resize', () => { if (matchMedia('(pointer: coarse)').matches && innerWidth === seenW) return; seenW = innerWidth; measure(); });
 document.fonts?.ready.then(measure);
 if (!reduce && matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => {
   mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1;

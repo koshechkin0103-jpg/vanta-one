@@ -73,6 +73,8 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 .js.is-ready .hero__info.reveal { transition-delay: .72s; }
 .js.is-ready .hero__colors.reveal { transition-delay: .84s; }
 
+@media (max-aspect-ratio: 13/20) { .hero__media { background-image: url("../assets/video/hero-poster-phone.jpg"); } }
+
 /* ---------- 02. Скролл-сцена ---------- */
 .scene { --seg: 130vh; position: relative; z-index: 2; margin-top: -100vh; height: calc(230vh + 5 * var(--seg)); }   /* экран + 30vh пауза + 100vh стоит под наплывом */
 .scene__stage { position: sticky; top: 0; height: 100vh; min-height: 56rem; overflow: hidden; background: var(--bg); }
@@ -355,10 +357,15 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
 /* Дизайн десктопный. Ниже — чтобы на узких окнах ничего не ломалось. */
 @media (max-width: 899px) {
   html { font-size: 8.4px; }
-  :root { --gutter: 2rem; --col-1: 38vw; --col-2: 60vw; }
+  :root { --gutter: 2rem; --col-1: 38vw; --col-2: 60vw; --bar: 0px; }
+  @supports (height: 100svh) { :root { --bar: calc(100lvh - 100svh); } }   /* панель браузера: поднимаем над ней нижний текст */
+  .header::before { content: ""; position: absolute; inset: 0 0 -3rem; background: linear-gradient(var(--bg) 78%, rgb(10 10 11 / 0)); opacity: 0; transition: opacity .3s ease; }
+  .is-head-solid .header::before { opacity: 1; }
+  .header__col { top: 2.1rem; line-height: 3.1rem; } .header__col a { display: block; padding-right: 1.6rem; }
+  .beat, .cpanel { bottom: var(--bar); }
   .header__nav::before, .header__nav::after, .header::after, .header__cart, .hero__info, .hero__colors { display: none; }
-  .hero__title { font-size: 25vw; bottom: 15.5rem; }
-  .hero__lead { width: auto; right: var(--gutter); }
+  .hero__title { font-size: 25vw; bottom: calc(17rem + var(--bar)); }
+  .hero__lead { width: auto; right: var(--gutter); bottom: calc(3rem + var(--bar)); text-indent: 0; }
   .scene__word { font-size: 28vw; }
   .beat__title { font-size: 4.6rem; }
   .beat--left, .beat--right { left: 0; justify-content: flex-end; padding: 0 var(--gutter) 5rem; }
@@ -369,26 +376,28 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
   .beat--cards .beat__title { left: var(--gutter); bottom: 5rem; }
   .card { width: calc(50vw - 2.6rem); height: 14rem; top: 13rem; right: auto; }
   .card--1 { left: var(--gutter); } .card--2 { right: var(--gutter); }
+  .beat__kit { padding: 0 3rem; bottom: 4rem; }
   .manifest { grid-template-columns: 1fr; }
   .manifest__left { position: static; height: auto; min-height: 0; padding: 12rem var(--gutter) 5rem; }
   .manifest__title, .reason__title { font-size: 4.6rem; }
   .manifest__text { width: auto; margin: 4rem 0; }
   .manifest__right { border-left: 0; border-top: 1px solid var(--line); }
   .reason { height: auto; min-height: 34rem; padding: 5rem var(--gutter); }
-  .reason__text { width: auto; }
+  .reason__text { width: auto; } .reason__img { top: -9rem; right: -9rem; height: 34rem; }
   .anatomy__title { font-size: 4.6rem; }
   .anatomy__lead { left: var(--gutter); right: var(--gutter); top: 19rem; width: auto; }
-  .anatomy__parts { position: absolute; inset: auto var(--gutter) 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.6rem; }
+  .anatomy__parts { position: absolute; inset: auto var(--gutter) calc(3rem + var(--bar)); display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.6rem; }
   .colors__title { font-size: 5rem; }
   .colors__sub { padding: 0 var(--gutter); }
   .picks { width: 100%; }
   .pick span { padding: 0 1.3rem; font-size: 1.6rem; }
-  .colors__name { font-size: 6rem; bottom: 13rem; }
+  .colors__name { font-size: 6rem; bottom: 15.4rem; } .engrave input { font-size: 2rem; } .cpanel::before { bottom: calc(-1 * var(--bar)); }
+  .swatches button { width: 5.2rem; height: 5.2rem; }
   .buy { grid-template-columns: 1fr auto; gap: 2.4rem 1rem; } .buy__name { font-size: 4.6rem; }
   .buy__order { grid-column: 1 / -1; justify-self: stretch; justify-content: space-between; }
   .specs { display: block; }
   .specs::after { content: none; }
-  .specs__left { position: relative; height: auto; min-height: 0; padding-top: 12rem; }
+  .specs__left { position: relative; height: auto; min-height: 0; padding-top: 14rem; }
   .specs__title { position: static; padding: 0 var(--gutter); font-size: 4.6rem; }
   .specs__pics { position: relative; inset: auto; height: 84vw; margin: 2rem 0 4rem; }
   .specs__pic { opacity: 0 !important; } .specs__pic:last-child { opacity: 1 !important; transform: none !important; }
@@ -398,7 +407,7 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
   .hush__head { top: 14rem; } .hush__title { font-size: 4.2rem; }
   .hush__lead { max-width: 36rem; margin: 1.4rem auto 0; }
   .hush__phones { top: 26rem; width: 44rem; height: 40rem; }
-  .hush__panel { bottom: 2rem; } .hush__status { font-size: 1.9rem; }
+  .hush__panel { bottom: 2rem; } .hush__status { font-size: 1.9rem; text-wrap: balance; }
   .hush__anc { height: 7rem; padding-right: 1.2rem; } .hush__note { display: none; }
   .faq { padding: 14rem var(--gutter) 9rem; } .faq__title { font-size: 4.6rem; } .faq__list { margin-top: 3.4rem; }
   .ask { grid-template-columns: 1fr; } .ask__q { grid-area: 1 / 1; font-size: 2.4rem; line-height: 2.9rem; }
@@ -416,6 +425,27 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: .4rem; border
   .deal { padding: 2.6rem; } .deal dl div { grid-template-columns: 11rem 1fr; }
   .part { position: static; padding: 0; white-space: normal; } .part::before, .part::after { display: none; }
 }
+
+@media (min-width: 600px) and (max-width: 899px) { .order .order__pics { top: 28rem; width: 76rem; height: 60rem; } }
+
+/* маленькие телефоны */
+@media (max-width: 899px) and (max-height: 720px) {
+  .beat__title { font-size: 4rem; } .beat__text { margin-top: 1.8rem; font-size: 1.9rem; line-height: 2.4rem; } .beat--left, .beat--right { padding-bottom: 3rem; }
+  .card { height: 11rem; } .card__big { top: 1.6rem; font-size: 4rem; } .card__wave { top: 1.2rem; height: 5rem; } .card__label { bottom: 1.2rem; }
+  .beat--cards .beat__title { bottom: 3rem; } .beat--cards .beat__label { bottom: 12.4rem; }
+  .anatomy__parts { gap: 1rem 1.6rem; } .part { font-size: 1.5rem; line-height: 1.9rem; }
+  .hush__phones { top: 25rem; width: 31rem; height: 28.2rem; } .hush__status { font-size: 1.7rem; }
+  .order__pics { top: 23rem; width: 36rem; height: 26rem; }
+}
+
+/* телефон боком: сценам не хватает высоты */
+.turn { display: none; }
+@media (orientation: landscape) and (max-height: 480px) and (pointer: coarse) {
+  .turn { position: fixed; z-index: 50; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.8rem; background: var(--bg); font-size: 2.4rem; }
+  .turn i { width: 3rem; height: 5.2rem; border: 2px solid var(--text); border-radius: .7rem; animation: turn 2.4s var(--ease) infinite; }
+  body { overflow: hidden; }
+}
+@keyframes turn { from { rotate: 90deg; } 60%, to { rotate: 0deg; } }
 
 @media (prefers-reduced-motion: reduce) {
   .hero { height: 200vh; }

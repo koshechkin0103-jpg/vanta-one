@@ -1,6 +1,6 @@
 // 04. «Что внутри»: наушники поворачиваются, оголовье уезжает, чаша раскладывается в ряд.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, studioEnvironment, surface, dome, canvasTexture, CUP, inTurn } from './headphones.js?v=11';
+import { createHeadphones, studioEnvironment, surface, dome, canvasTexture, CUP, inTurn } from './headphones.js?v=12';
 
 const section = document.querySelector('[data-anatomy]');
 const canvas = section.querySelector('[data-anatomy-gl]');
@@ -183,20 +183,25 @@ function init() {
 let W = 1, H = 1, top = 0, range = 1, enterT = 0, pT = 0, p = 0, enter = 0, tall = false, rem = 10;
 function read() { enterT = clamp((scrollY - top + H) / H); pT = clamp((scrollY - top) / range); }
 function measure() {
-  W = section.clientWidth; H = innerHeight; tall = W < 900 || H > W; rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  W = section.clientWidth; H = canvas.parentElement.clientHeight; tall = W < 900 || H > W; rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   top = section.getBoundingClientRect().top + scrollY; range = section.offsetHeight - 2 * H;   // последний экран стоит под наплывом цветов
+  if (tall) measureRoom();
   if (renderer) { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); }
   read();
 }
+// на телефоне детали встают между вводной строкой и списком
+const lead = section.querySelector('.anatomy__lead'), list = section.querySelector('.anatomy__parts');
+let room = { y: .5, h: .5 };
+function measureRoom() { const a = lead.offsetTop + lead.offsetHeight, b = list.offsetTop; room = { y: (a + b) / 2 / H, h: (b - a) / H }; }
 const mouse = { x: 0, y: 0, cx: 0, cy: 0 }, v = new THREE.Vector3();
 const centre = new THREE.Vector3(-CUP.X, CUP.Y, 0), axis = new THREE.Vector3(Math.cos(TILT), -Math.sin(TILT), 0);
 
 function render() {
   const vh = 2 * camera.position.z * Math.tan(camera.fov * PI / 360), vw = vh * camera.aspect;
   const turn = span(p, .04, .66), open = span(p, .32, .74), e = 1 - enter;
-  holder.rotation.set(lerp(.06, .1, turn) + mouse.cy * .04, lerp(1.05, -.6, turn) + mouse.cx * .07 + e * .7, lerp(0, TILT, span(p, .06, .45)));
-  holder.position.set(0, (.5 - (tall ? .42 : lerp(.57, .6, turn))) * vh - e * .2 * vh, 0);
-  holder.scale.setScalar(lerp((tall ? .4 : .62) * vh, Math.min(.655 * vh, .41 * vw), turn));
+  holder.rotation.set(lerp(.06, .1, turn) + mouse.cy * .04, lerp(1.05, -.6, turn) + mouse.cx * .07 + e * .7, lerp(0, TILT, span(p, .06, .45)) - (tall ? .86 * open : 0));   // на телефоне ряд ложится по диагонали: так детали крупнее
+  holder.position.set(0, (.5 - (tall ? lerp(room.y, room.y + .015, turn) : lerp(.57, .6, turn))) * vh - e * .2 * vh, 0);
+  holder.scale.setScalar(lerp((tall ? Math.min(.4, room.h * .92) : .62) * vh, tall ? Math.min(room.h * vh / 1.98, .6 * vw) : Math.min(.655 * vh, .41 * vw), turn));
   v.copy(centre).multiplyScalar(span(p, .06, .45)).addScaledVector(axis, MID * open);
   model.position.copy(v).negate();
   const lift = span(p, .1, .5); rest.position.y = lift * 2.4; rest.visible = lift < .999;
@@ -239,7 +244,9 @@ function start() {
   requestAnimationFrame(frame);
 }
 addEventListener('scroll', read, { passive: true });
-addEventListener('resize', measure);
+// панель браузера на телефоне прячется при прокрутке: высота меняется, пересчёт не нужен
+let seenW = innerWidth;
+addEventListener('resize', () => { if (matchMedia('(pointer: coarse)').matches && innerWidth === seenW) return; seenW = innerWidth; measure(); });
 if (!reduce && matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 // тяжёлую подготовку делаем, когда страница уже загрузилась
 inTurn(start);
