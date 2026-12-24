@@ -12,7 +12,7 @@
 <link rel="preload" href="assets/video/hero-poster-1920-v2.jpg" as="image" media="not all and (max-aspect-ratio: 13/20)">
 <link rel="preload" href="assets/video/hero-poster-phone.jpg" as="image" media="(max-aspect-ratio: 13/20)">
 <link rel="modulepreload" href="js/vendor/three.module.min.js">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 
@@ -29,7 +29,7 @@
       <li><a href="#faq">Вопросы</a></li>
     </ul>
   </nav>
-  <a class="header__cart" href="#order">+ Корзина</a>
+  <button class="header__cart" type="button" data-cart-open aria-haspopup="dialog">Корзина</button>
 </header>
 
 <main id="top">
@@ -71,13 +71,13 @@
 
       <div class="beat beat--left" data-beat="1">
         <p class="beat__label rise">Корпус</p>
-        <h2 class="beat__title"><span class="line"><span>Сталь снаружи,</span></span><span class="line"><span>мягко внутри.</span></span></h2>
+        <h2 class="beat__title"><span class="line"><span>Сталь снаружи,</span></span><span class="line"><span>мягко внутри</span></span></h2>
         <p class="beat__text rise">Стальное оголовье держит форму. Мягкая накладка под ним снимает давление с&nbsp;макушки, а&nbsp;амбушюры прилегают плотно и&nbsp;не&nbsp;пускают шум к&nbsp;ушам.</p>
       </div>
 
       <div class="beat beat--right" data-beat="2">
         <p class="beat__label rise">Два драйвера в&nbsp;каждой чаше</p>
-        <h2 class="beat__title"><span class="line"><span>Бас не&nbsp;спорит</span></span><span class="line"><span>с&nbsp;голосом.</span></span></h2>
+        <h2 class="beat__title"><span class="line"><span>Бас не&nbsp;спорит</span></span><span class="line"><span>с&nbsp;голосом</span></span></h2>
         <p class="beat__text rise">Драйвер 50&nbsp;мм отвечает за&nbsp;бас и&nbsp;середину, драйвер 30&nbsp;мм&nbsp;— за&nbsp;верхние частоты. Каждый занят своим делом, поэтому тарелки звучат чисто.</p>
       </div>
 
@@ -88,18 +88,18 @@
         </div>
         <div class="card card--2 rise"><p class="card__big">120&nbsp;ч</p><p class="card__label">Две батареи по&nbsp;60 часов</p></div>
         <p class="beat__label rise">Звук и&nbsp;батарея</p>
-        <h2 class="beat__title"><span class="line"><span>Слышно</span></span><span class="line"><span>каждый слой.</span></span></h2>
+        <h2 class="beat__title"><span class="line"><span>Слышно</span></span><span class="line"><span>каждый слой</span></span></h2>
       </div>
 
       <div class="beat beat--cards" data-beat="4">
         <div class="card card--1 card--foam rise"><canvas class="card__photo" data-foam aria-hidden="true"></canvas><p class="card__label">Пена с&nbsp;памятью формы</p></div>
         <div class="card card--2 rise"><p class="card__big">385&nbsp;г</p><p class="card__label">Вес наушников</p></div>
         <p class="beat__label rise">Посадка</p>
-        <h2 class="beat__title"><span class="line"><span>Надели утром,</span></span><span class="line"><span>сняли вечером.</span></span></h2>
+        <h2 class="beat__title"><span class="line"><span>Надели утром,</span></span><span class="line"><span>сняли вечером</span></span></h2>
       </div>
 
       <div class="beat beat--final" data-beat="5">
-        <h2 class="beat__final"><span class="line"><span>Один звук.</span></span><span class="line"><span>Три цвета.</span></span></h2>
+        <h2 class="beat__final"><span class="line"><span>Один звук</span></span><span class="line"><span>Три цвета</span></span></h2>
         <div class="beat__buttons rise"><a class="btn" href="#specs">Характеристики</a><a class="btn btn--light" href="#colors"><i aria-hidden="true"></i>Выбрать цвет</a></div>
         <p class="beat__label rise">Цена предзаказа</p>
         <p class="beat__price rise">14&nbsp;990&nbsp;₽</p>
@@ -322,7 +322,7 @@
       <img data-order-pic="steel" data-src="assets/img/order-steel.webp" width="1200" height="1200" alt="">
       <img data-order-pic="ice" data-src="assets/img/order-ice.webp" width="1200" height="1200" alt="">
     </div>
-    <h2 class="order__title" data-reveal><span class="line"><span>120&nbsp;часов музыки.</span></span><span class="line"><span>Розетка подождёт.</span></span></h2>
+    <h2 class="order__title" data-reveal><span class="line"><span>120&nbsp;часов музыки</span></span><span class="line"><span>Зарядка подождёт</span></span></h2>
     <div class="order__info" data-reveal>
       <p class="order__color rise" data-order-color>Обсидиан, Сталь или Лёд</p>
       <p class="order__note rise" data-order-engraving>Цвет можно выбрать сейчас</p>
@@ -339,27 +339,31 @@
       <ul class="footer__col footer__col--2"><li><a href="#specs">Характеристики</a></li><li><a href="#listen">Послушать разницу</a></li><li><a href="#faq">Вопросы</a></li></ul>
       <a class="footer__up" href="#top">Наверх</a>
     </div>
-    <div class="footer__bottom"><span>© 2026 Vanta</span><span>Концепт-проект для портфолио</span></div>
+    <div class="footer__bottom"><span>© 2026 Vanta</span><a href="privacy.html">Политика конфиденциальности</a></div>
     <p class="footer__word" aria-hidden="true">Vanta®</p>
   </footer>
   </div>
 
-  <dialog class="deal" data-order-dialog aria-labelledby="deal-title">
-    <form method="dialog">
-      <h2 id="deal-title">Ваш предзаказ</h2>
-      <dl><div><dt>Цвет</dt><dd data-order-dealcolor></dd></div><div><dt>Гравировка</dt><dd data-order-dealname></dd></div><div><dt>Цена</dt><dd>14&nbsp;990&nbsp;₽</dd></div></dl>
-      <p>Vanta One&nbsp;— концепт для&nbsp;портфолио. Купить эти наушники нельзя, поэтому оплаты и&nbsp;формы здесь нет.</p>
-      <button class="btn btn--buy" autofocus>Понятно</button>
-    </form>
+  <dialog class="cart" data-cart aria-labelledby="cart-title">
+    <div class="cart__box">
+      <div class="cart__head"><h2 id="cart-title">Корзина</h2><button class="cart__close" type="button" data-cart-close aria-label="Закрыть корзину"></button></div>
+      <div class="cart__empty"><p>Пока пусто. Выберите цвет, при желании добавьте гравировку, и&nbsp;пара появится здесь.</p><a class="btn" href="#colors" data-cart-close>Выбрать цвет</a></div>
+      <ul class="cart__list" data-cart-list></ul>
+      <div class="cart__bottom">
+        <p class="cart__total"><span>Итого</span><span data-cart-total></span></p>
+        <button class="btn btn--buy" type="button" data-cart-checkout>Оформить предзаказ</button>
+        <p class="cart__done" data-cart-done role="status" hidden>Оплата на&nbsp;сайте не&nbsp;подключена, поэтому заказ никуда не&nbsp;отправится. Выбранное останется в&nbsp;корзине.</p>
+      </div>
+    </div>
   </dialog>
 </main>
 <div class="turn"><i aria-hidden="true"></i><p>Поверните телефон вертикально</p></div>
 
-<script src="js/main.js?v=12" defer></script>
-<script src="js/order.js?v=12" defer></script>
-<script type="module" src="js/scene.js?v=12"></script>
-<script type="module" src="js/anatomy.js?v=12"></script>
-<script type="module" src="js/colors.js?v=12"></script>
-<script type="module" src="js/hush.js?v=12"></script>
+<script src="js/main.js?v=13" defer></script>
+<script src="js/order.js?v=13" defer></script>
+<script type="module" src="js/scene.js?v=13"></script>
+<script type="module" src="js/anatomy.js?v=13"></script>
+<script type="module" src="js/colors.js?v=13"></script>
+<script type="module" src="js/hush.js?v=13"></script>
 </body>
 </html>

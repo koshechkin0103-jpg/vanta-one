@@ -41,7 +41,7 @@ function build([music, metro]) {
   const n = loop(metro, FILES.metro[1]), rise = gain(0), ne = eye(), low = ctx.createBiquadFilter(), high = ctx.createBiquadFilter(), lg = gain(1), hg = gain(1);
   low.type = 'lowpass'; high.type = 'highpass'; low.frequency.value = high.frequency.value = 420; low.Q.value = high.Q.value = -3;
   n.connect(rise); n.connect(ne); rise.connect(low).connect(lg).connect(out); rise.connect(high).connect(hg).connect(out);
-  rise.gain.setValueAtTime(0, now + .9); rise.gain.linearRampToValueAtTime(.42, now + 3.4);
+  rise.gain.setValueAtTime(0, now + .9); rise.gain.linearRampToValueAtTime(.42, now + 1.8);
   return { out, m, n, lg, hg, me, ne };
 }
 async function start() {
@@ -53,7 +53,7 @@ async function start() {
     const awake = ctx.resume(), sounds = await load(); await awake;
     if (id !== run) return;
     nodes = build(sounds); setAnc(false, true); setState('noise'); say('noise'); stopBtn.focus({ preventScroll: true });
-    hintTimer = setTimeout(() => { setState('ready'); say('hint'); }, 6000);
+    hintTimer = setTimeout(() => { setState('ready'); say('hint'); }, 2000);
   } catch (e) { if (id === run) { setState('idle'); say('fail'); } }
 }
 function stop() {

@@ -1,6 +1,6 @@
 // 02. Скролл-сцена: чёрный блок наплывает на первый экран, внутри вращается 3D-модель.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, studioEnvironment, inTurn } from './headphones.js?v=12';
+import { createHeadphones, studioEnvironment, inTurn } from './headphones.js?v=13';
 
 const section = document.querySelector('[data-scene]');
 const canvas = section.querySelector('[data-scene-gl]');
@@ -34,7 +34,7 @@ const HOLD = .2;                                   // доля отрезка, �
 
 /* ---------- Прокрутка ---------- */
 let W = 1, H = 1, top = 0, seg = 1, tall = false;
-let enterT = 0, stageT = 0, enter = 0, stage = 0, wordFrom = null, wordTo = null;
+let enterT = 0, stageT = 0, enter = 0, stage = 0, wordAt = null;
 
 function readScroll() {
   const y = window.scrollY;
@@ -55,10 +55,9 @@ function measure() {
   seg = (section.offsetHeight - H * 2.3) / (beats.length - 1);
   word.style.transform = 'none';
   if (tall) fit = TALL.map(fitBeat);
-  const w = word.offsetWidth, h = word.offsetHeight, k = parseFloat(getComputedStyle(logo).fontSize) / parseFloat(getComputedStyle(word).fontSize);
+  const w = word.offsetWidth, h = word.offsetHeight;
   const ox = word.offsetLeft, oy = word.offsetTop;
-  wordFrom = { x: W / 2 - w / 2 - ox, y: H * .43 - h / 2 - oy, s: 1 };
-  wordTo = { x: logo.offsetLeft - ox, y: logo.offsetTop + (logo.offsetHeight - h * k) / 2 - oy, s: k };
+  wordAt = { x: W / 2 - w / 2 - ox, y: H * .43 - h / 2 - oy };
   if (renderer) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(W, H, false);
@@ -80,8 +79,9 @@ function updateBeats() {
   });
 }
 function updateWord() {
-  const t = smooth(clamp((stage - .1) / .55));
-  word.style.transform = `translate3d(${lerp(wordFrom.x, wordTo.x, t)}px,${lerp(wordFrom.y, wordTo.y, t)}px,0) scale(${lerp(1, wordTo.s, t)})`;
+  // в логотип название уже превратилось на первом экране, здесь слово просто гаснет за наушниками
+  const t = smooth(clamp((stage - .1) / .4));
+  word.style.transform = `translate3d(${wordAt.x}px,${wordAt.y - t * H * .06}px,0)`; word.style.opacity = 1 - t;
   word.style.visibility = t >= 1 ? 'hidden' : 'visible';
 }
 

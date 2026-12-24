@@ -133,6 +133,32 @@
     }, { passive: true });
   }
 
+  /* ---------- Плавный переход по ссылкам внутри страницы ---------- */
+  var glide = 0;
+  var stopGlide = function () { glide++; };
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, stopGlide, { passive: true }); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var id = a.getAttribute('href').slice(1), el = document.getElementById(id); if (!el) return;
+    e.preventDefault();
+    var goal = function () { return id === 'top' ? 0 : Math.min(el.getBoundingClientRect().top + window.scrollY, root.scrollHeight - window.innerHeight); };
+    var finish = function () {
+      if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+      el.focus({ preventScroll: true });
+    };
+    var from = window.scrollY, dist = goal() - from, me = ++glide, start = performance.now();
+    if (reduce || Math.abs(dist) < 2) { window.scrollTo(0, goal()); finish(); return; }
+    var time = clamp(700 + Math.abs(dist) * .12, 900, 2400);
+    requestAnimationFrame(function step(now) {
+      if (me !== glide) return;
+      var t = clamp((now - start) / time, 0, 1);
+      window.scrollTo(0, from + (goal() - from) * ease(t));
+      if (t < 1) requestAnimationFrame(step); else finish();
+    });
+  });
+
   measure();
   current = target;
   if (!reduce) loadVideo();
