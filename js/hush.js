@@ -1,5 +1,5 @@
-// 07. «Послушайте разницу»: музыка в вагоне метро, шумоподавление убирает гул.
-// Мелодия и гул синтезированы для этого сайта (без чужих записей). Файлы загружаются после нажатия.
+// 07. «Послушайте разницу»: музыка в вагоне метро, шумоподавление убирает метро.
+// Мелодия и звук поездки (двери, разгон, стук колёс, разговоры) синтезированы для этого сайта (без чужих записей). Файлы загружаются после нажатия.
 const section = document.querySelector('[data-hush]');
 const $ = s => section.querySelector(s);
 const canvas = $('[data-hush-canvas]'), g = canvas.getContext('2d'), slot = $('[data-hush-phones]');
@@ -8,8 +8,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = m
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-const FILES = { music: ['assets/audio/music.mp3', 48], metro: ['assets/audio/metro.mp3', 36] };   // длина петли, с
+const FILES = { music: ['assets/audio/music.mp3', 48], metro: ['assets/audio/metro.mp3?v=17', 36] };   // длина петли, с
+const LEAD = .6;                                            // сначала музыка, затем метро: сигнал, двери, разгон
 const PAD = .25;                                            // запас по краям файла: петля крутится внутри него
+// скорость поезда в записи: та же формула, что в tools/sound.py, чтобы огни туннеля ехали вместе со звуком
+const ride = t => smooth(2, 9.5, t) * (1 - smooth(26.5, 33.4, t));
 const QUIET = Math.pow(10, -35 / 20);                       // −35 дБ
 const TEXT = {
   idle: touch ? 'Лучше в наушниках. Проверьте, что звук включён' : 'Лучше слушать в наушниках',
@@ -33,16 +36,16 @@ function load() {
 function build([music, metro]) {
   const now = ctx.currentTime + .05, out = ctx.createGain(), gain = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
   const eye = () => { const a = ctx.createAnalyser(); a.fftSize = 2048; a.smoothingTimeConstant = .82; return a; };
-  const loop = (buffer, sec) => { const s = ctx.createBufferSource(); s.buffer = buffer; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + sec; s.start(now, PAD); return s; };
+  const loop = (buffer, sec, wait = 0) => { const s = ctx.createBufferSource(); s.buffer = buffer; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + sec; s.start(now + wait, PAD); return s; };
   out.connect(ctx.destination); out.gain.value = .92;
   const m = loop(music, FILES.music[1]), mg = gain(0), me = eye();
   m.connect(mg).connect(out); m.connect(me); mg.gain.setValueAtTime(0, now); mg.gain.linearRampToValueAtTime(.62, now + .8);
   // гул делим на низ и остальное: шумоподавление сначала снимает низ
-  const n = loop(metro, FILES.metro[1]), rise = gain(0), ne = eye(), low = ctx.createBiquadFilter(), high = ctx.createBiquadFilter(), lg = gain(1), hg = gain(1);
+  const n = loop(metro, FILES.metro[1], LEAD), rise = gain(0), ne = eye(), low = ctx.createBiquadFilter(), high = ctx.createBiquadFilter(), lg = gain(1), hg = gain(1);
   low.type = 'lowpass'; high.type = 'highpass'; low.frequency.value = high.frequency.value = 420; low.Q.value = high.Q.value = -3;
   n.connect(rise); n.connect(ne); rise.connect(low).connect(lg).connect(out); rise.connect(high).connect(hg).connect(out);
-  rise.gain.setValueAtTime(0, now + .9); rise.gain.linearRampToValueAtTime(.42, now + 1.8);
-  return { out, m, n, lg, hg, me, ne };
+  rise.gain.setValueAtTime(0, now + LEAD); rise.gain.linearRampToValueAtTime(.68, now + LEAD + .1);
+  return { t0: now + LEAD, out, m, n, lg, hg, me, ne };
 }
 async function start() {
   if (state !== 'idle') return;
@@ -132,7 +135,7 @@ function draw(now) {
     [[2, 5], [5, 10], [10, 18], [18, 32], [32, 60], [60, 120]].forEach(([a, b], i) => { let s = 0; for (let j = a; j < b; j++) s += freq[j]; bands[i] += (Math.pow(s / (b - a) / 255, 1.8) - bands[i]) * k(9); });
   }
   const playing = nodes ? 1 : 0; live += (playing - live) * k(playing ? 1.6 : 4); q += ((anc ? 1 : 0) - q) * k(4.2);
-  if (!reduce) { time += dt * lerp(.6, 1, live); far += dt * lerp(.35, 6.5, live * (1 - q * .9)); }
+  if (!reduce) { time += dt * lerp(.6, 1, live); const speed = nodes ? ride(Math.max(0, ctx.currentTime - nodes.t0) % FILES.metro[1]) : 0; far += dt * lerp(.35, 7.5 * speed * (1 - q * .9), live); }
   const d = Math.round(-35 * q * 1.012); if (d !== shownDb) { shownDb = d; db.textContent = (d < 0 ? '−' : '') + Math.min(35, Math.abs(d)) + ' дБ'; }
   const cx = box.x + box.w / 2, cy = box.y + box.h * .66, shake = reduce ? 0 : live * (1 - q) * loud * 9;
   g.clearRect(0, 0, W, H); g.save();

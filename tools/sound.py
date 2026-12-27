@@ -52,27 +52,76 @@ def music():
     x=np.tanh(x*.75/np.percentile(abs(x),99.7))*.95
     L=1/ (N/SR); w=(np.sin(2*np.pi*L*26*t)*.0009+np.sin(2*np.pi*L*7*t)*.0012)*SR*.12        # плёночное плавание высоты
     i=np.arange(N)+w; a=np.floor(i).astype(int); fr=(i-a)[:,None]; return x[a%N]*(1-fr)+x[(a+1)%N]*fr
+def ride(t):                              # скорость поезда 0..1 за петлю: станция, разгон, перегон, торможение
+    e=lambda a,b:(lambda u:u*u*(3-2*u))(np.clip((t-a)/(b-a),0,1))
+    return e(2.0,9.5)*(1-e(26.5,33.4))
+def crowd(P):                             # разговор пассажиров: синтезированные голоса из гласных и согласных, слов в них нет
+    sr=11025; N=P*sr; g=np.random.default_rng(21); out=np.zeros((N,2)); t=np.arange(N)/sr
+    V=[(730,1150,2500),(480,900,2450),(340,750,2300),(500,1750,2500),(300,2150,2900),(340,1450,2350),(620,1350,2500)]
+    for who in range(11):
+        low=who%2==0; base=g.uniform(95,135) if low else g.uniform(175,235); far=g.uniform(.45,1); scale=1 if low else 1.15
+        kt,kv,kf,ka=[0.],[V[0]],[base],[0.]; at=g.uniform(0,2.5); cons=np.zeros(N)
+        while at<P-1.2:                    # фраза, затем пауза
+            m=int(g.integers(5,15)); rate=g.uniform(.13,.20)
+            for i in range(m):
+                d=rate*g.uniform(.7,1.6)
+                if at+d>P-.5: break
+                f=base*(1.13-.28*i/m+g.uniform(-.07,.09)); vow=V[g.integers(len(V))]; a=g.uniform(.6,1)
+                for q,z in [(0,.12),(.3,1),(.7,.9),(.97,.15)]: kt.append(at+d*q); kv.append(vow); kf.append(f); ka.append(a*z)
+                if g.random()<.55:
+                    j=int(at*sr); n=int(g.uniform(.03,.07)*sr); cons[j:j+n]+=g.normal(size=n)*np.hanning(n)*.16
+                at+=d
+            kt.append(at+.03); kv.append(vow); kf.append(f); ka.append(0); at+=g.uniform(.4,2.6); kt.append(at-.02); kv.append(vow); kf.append(f); ka.append(0)
+        f0=np.interp(t,kt,kf)*(1+.012*np.sin(2*np.pi*5.1*t+who)); am=np.interp(t,kt,ka); F=[np.interp(t,kt,[v[i]*scale for v in kv]) for i in range(3)]; ph=2*np.pi*np.cumsum(f0)/sr; x=np.zeros(N)
+        for k in range(1,34):
+            h=k*f0; res=sum(a/(1+((h-c)/b)**2) for c,b,a in zip(F,(75,95,140),(1,.62,.28))); x+=np.sin(ph*k+k*k*.7)*(res+.03)/k**.55*(h<4300)
+        x=(x*am+cons)*far; p=g.uniform(-.85,.85); out[:,0]+=x*np.cos((p+1)*np.pi/4); out[:,1]+=x*np.sin((p+1)*np.pi/4)
+    M=P*SR; Z=np.fft.rfft(out,axis=0); big=np.zeros((M//2+1,2),complex); big[:len(Z)-1]=Z[:-1]; y=np.fft.irfft(big,M,axis=0)*M/N
+    y=room(shape(y,bp(170,3000,1)),.6,2800,.7); return y/np.std(y)
 def metro():
-    N=36*SR; t=np.arange(N)/SR; P=36
-    slow=lambda ks,ps:sum(np.sin(2*np.pi*k*t/P+p)/len(ks) for k,p in zip(ks,ps))
-    v=1+.16*slow([1,2,5],[0,1.3,4]); n=lambda:np.stack([rng.normal(size=N)*.75+c for c in [rng.normal(size=N)*.65]*1 for _ in range(2)],1)
-    unit=lambda x:x/np.std(x)
-    low=unit(shape(n(),bp(32,150,2)))*1.0*(1+.3*slow([9,14,23],[0,2,1]))[:,None]
-    mid=unit(shape(n(),bp(170,750,1)))*.52*(v**2)[:,None]
-    air=unit(shape(n(),bp(900,4200,1)))*.17*(v**3)[:,None]
-    ph=2*np.pi*np.cumsum(236*v)/SR; ph*=round(ph[-1]/(2*np.pi))*2*np.pi/ph[-1]                 # вой тягового двигателя
-    whine=(np.sin(ph)+.5*np.sin(2*ph+.4)+.28*np.sin(5*ph)+.16*np.sin(7*ph))*.10*(.6+.4*slow([3,7],[1,2]))
-    x=low+mid+air+whine[:,None]
-    clack=np.zeros((N,2)); q=0
-    while q<P-.4:                          # стыки рельсов: две тележки подряд
-        for d,g in [(0,1),(.165,.8),(.5,.42),(.655,.36)]:
-            s=np.arange(int(.2*SR))/SR; b=shape(rng.normal(size=len(s)),bp(90,900,1))*np.exp(-s*30); b=b/abs(b).max()*1.9+1.6*np.sin(2*np.pi*66*s)*np.exp(-s*21); k=(int((q+d)*SR)+np.arange(len(s)))%N; g2=g*rng.uniform(.8,1.1)
-            clack[k,0]+=b*g2*1.0; clack[k,1]+=b*g2*.85
-        q+=1.5+rng.uniform(-.03,.03)
-    x+=room(clack,.7,2500,.5)*.8
-    for c,d in [(11.5,2.6),(27,2.2)]:      # скрежет в повороте
-        e=np.exp(-((t-c)/d*2.2)**2); fm=np.cumsum(2350+60*np.sin(2*np.pi*.7*t)+shape(rng.normal(size=N),lp(18))*900)/SR
-        s=(np.sin(2*np.pi*fm)+.5*np.sin(2*np.pi*fm*1.497))*e*.10; x+=np.stack([s,s*.7],1)
-    x=room(x,.9,3000,.22); return np.tanh(x/np.percentile(abs(x),99.5)*1.1)*.8
+    P=36; N=P*SR; t=np.arange(N)/SR; v=ride(t); unit=lambda x:x/np.std(x); pan=lambda s,p=0:np.stack([s*np.cos((p+1)*np.pi/4),s*np.sin((p+1)*np.pi/4)],1)*1.414
+    slow=lambda ks,ps:sum(np.sin(2*np.pi*k*t/P+q)/len(ks) for k,q in zip(ks,ps))
+    def n(): c=rng.normal(size=N); return np.stack([rng.normal(size=N)*.7+c*.7 for _ in range(2)],1)
+    x=np.zeros((N,2)); hits=np.zeros((N,2))
+    def put(buf,s,at,p=0,g=1): k=(int(at*SR)+np.arange(len(s)))%N; buf[k]+=pan(s*g,p)
+    # фон: гул вагона растёт со скоростью, шипящего верха мало, он только подложка
+    sway=1+.22*slow([9,14,23],[0,2,1])
+    x+=unit(shape(n(),bp(38,170,2)))*(.08+.26*v**1.2*sway)[:,None]
+    x+=unit(shape(n(),bp(190,620,2)))*(.03+.07*v**1.5*(1+.2*slow([5,11],[1,3])))[:,None]
+    x+=unit(shape(n(),bp(800,3000,1)))*(.014+.034*v**2)[:,None]
+    x+=crowd(P)*(.15+.03*v)[:,None]        # на ходу говорят чуть громче
+    # мотор: вой поднимается при разгоне и опускается при торможении, на перегоне тише
+    acc=np.gradient(v,1/SR); pull=np.clip(abs(acc)/.16,0,1); ph=2*np.pi*np.cumsum(95+560*v)/SR
+    w=sum(a*np.sin(ph*k+q) for k,a,q in [(1,1,0),(2,.62,.4),(3,.36,1.1),(4.02,.16,2),(6.01,.10,.7)])
+    x+=pan(w*(.03+.21*pull)*np.clip(v*9,0,1)*(1+.12*np.sin(2*np.pi*7*t)),.1)
+    # колёса на стыках: рельс 25 м, четыре оси соседних тележек. Место удара считаем по пройденному пути, поэтому ритм ускоряется вместе с поездом
+    road=np.cumsum(v)*17/SR
+    def knock():
+        q=np.arange(int(.34*SR))/SR; f=rng.uniform(.96,1.04)
+        s=1.25*np.sin(2*np.pi*(62*q+26*(1-np.exp(-q*38))/38))*np.exp(-q*17)
+        for hz,a,d in [(205,.85,26),(415,.62,34),(790,.40,46),(1340,.24,60),(2250,.13,85)]: s+=a*np.sin(2*np.pi*hz*f*q+rng.uniform(0,6))*np.exp(-q*d)
+        return (s+shape(rng.normal(size=len(q)),bp(260,2600,1))*np.exp(-q*52)*.9)*np.minimum(1,q/.0015)
+    for m in np.arange(3,road[-1],25):
+        for d,g in [(0,1),(2.1,.86),(7.4,.62),(9.5,.54)]:
+            k=np.searchsorted(road,m+d)
+            if k<N and v[k]>.07: put(hits,knock(),k/SR,-.25 if d<5 else .3,g*(.45+.55*v[k])*rng.uniform(.92,1.08))
+    x+=room(hits,.45,2600,.35)*1.7
+    # поручни и стёкла мелко дребезжат после ударов
+    e=shape(abs(hits).mean(1),lp(7)); x+=unit(shape(n(),bp(2600,5200,2)))*(np.clip(e,0,None)/e.max()*.07)[:,None]
+    # скрип: в повороте и перед остановкой
+    for a,b,f0,f1,g in [(15.2,18.0,2050,2180,.075),(30.6,33.5,2350,1650,.12)]:
+        u=np.clip((t-a)/(b-a),0,1); en=np.sin(np.pi*u)**.8*(1+.35*shape(rng.normal(size=N),lp(14))*90); fr=2*np.pi*np.cumsum(f0+(f1-f0)*u+shape(rng.normal(size=N),lp(16))*1100)/SR
+        x+=pan((np.sin(fr)+.45*np.sin(fr*1.503)+.25*np.sin(fr*2.01))*np.clip(en,0,2)*g,-.35)
+    # станция: воздух, двери, сигнал из двух нот, двери закрылись
+    def hiss(sec,g,at): q=np.arange(int(sec*SR))/SR; put(x,shape(rng.normal(size=len(q)),bp(1500,6500,1))*np.minimum(1,q/.03)*np.exp(-q*3.4/sec)*g,at,.2)
+    def slide(sec,at,end): 
+        q=np.arange(int(sec*SR))/SR; put(x,unit(shape(rng.normal(size=len(q)),bp(240,1500,1)))*np.sin(np.pi*np.clip(q/sec,0,1))**.6*(1+.5*np.sin(2*np.pi*31*q))*.17,at,-.3)
+        for d in (0,.07): put(x,knock(),at+sec-.03+d,-.3+d*6,end*(1 if d==0 else .6))
+    hiss(1.0,.75,33.55); slide(.75,34.35,.55)
+    for at,hz in [(.12,659.26),(.60,523.25)]:
+        q=np.arange(int(1.5*SR))/SR; put(chime:=np.zeros((N,2)),sum(a*np.sin(2*np.pi*hz*k*q)*np.exp(-q*d) for k,a,d in [(1,1,3.2),(2,.34,4.5),(3,.16,7),(4.2,.07,12)])*np.minimum(1,q/.004)*.40,at); x+=room(chime,.8,3200,.25)
+    slide(.70,1.15,.95); hiss(.6,.45,1.95)
+    x=room(x,.35,2600,.14); x=shape(x,hp(30))*(1+.8*(1-v))[:,None]; return np.tanh(x*LOUD)*.9
+LOUD=.40
 for n,f in [('music',music),('metro',metro)]:
     if n in sys.argv[1:]: x=f(); save(n+'.wav',x,0); print(n,len(x)/SR,'стык',float(abs(x[0]-x[-1]).max()),'обычный шаг',float(np.percentile(abs(np.diff(x[:,0])),99)))

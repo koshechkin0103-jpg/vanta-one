@@ -1,6 +1,6 @@
 // 02. Скролл-сцена: чёрный блок наплывает на первый экран, внутри вращается 3D-модель.
 import * as THREE from './vendor/three.module.min.js';
-import { createHeadphones, studioEnvironment, inTurn } from './headphones.js?v=16';
+import { createHeadphones, studioEnvironment, inTurn } from './headphones.js?v=17';
 
 const section = document.querySelector('[data-scene]');
 const canvas = section.querySelector('[data-scene-gl]');
